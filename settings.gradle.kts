@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-rootProject.name = "ZK_CORP"
+rootProject.name = "NewPipe"
 
 pluginManagement {
     repositories {
