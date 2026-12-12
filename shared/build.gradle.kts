@@ -22,7 +22,7 @@ val buildConfigGenerator by tasks.registering(Sync::class) {
 
         object BuildConfig {
             const val VERSION_NAME = "$NEWPIPE_VERSION_NAME"
-            const val APP_NAME = "ZK_CORP"
+            const val APP_NAME = "ZK_CORP MUSIC"
         }
     """.trimIndent()
     from(resources.text.fromString(rawClass)) {
