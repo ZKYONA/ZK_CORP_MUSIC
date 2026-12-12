@@ -309,7 +309,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSakuraIntro() {
-        if (sharedPreferences.getBoolean("zk_sakura_intro_seen", false)
+        final int mode = Math.max(0, Math.min(5, sharedPreferences.getInt("zk_visual_theme", 0)));
+        final String seenKey = "zk_intro_seen_" + mode;
+        if (sharedPreferences.getBoolean(seenKey, false)
                 || sharedPreferences.getBoolean("zk_disable_intro", false)
                 || sharedPreferences.getBoolean("zk_reduce_effects", false)) {
             return;
@@ -319,12 +321,22 @@ public class MainActivity extends AppCompatActivity {
         overlay.setBackgroundColor(0xff100b18);
         overlay.setClickable(true);
         final android.widget.ImageView art = new android.widget.ImageView(this);
-        art.setImageResource(R.drawable.zk_temple_intro);
+        final int[] colors = {0xfff28bae, 0xffff4267, 0xff56e4aa,
+                0xff74c8ff, 0xffffcf65, 0xffbd9aff};
+        final int[] backgrounds = {0xff30203d, 0xff350e1b, 0xff10352d,
+                0xff122d49, 0xff39270e, 0xff29174b};
+        if (mode == 0) {
+            art.setImageResource(R.drawable.zk_temple_intro);
+        } else {
+            art.setBackground(new org.schabi.newpipe.views.ZkMagicDrawable(
+                    mode, backgrounds[mode], colors[mode]));
+        }
         art.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         overlay.addView(art, new FrameLayout.LayoutParams(-1, -1));
         final android.widget.TextView title = new android.widget.TextView(this);
-        title.setText("ZK_CORP MUSIC\nBLACK SAKURA  桜");
-        title.setTextColor(0xffffd5e5);
+        title.setText("ZK_CORP MUSIC\n" + new String[]{"BLACK SAKURA  桜",
+                "ANTIMAGIA", "VIENTO", "AGUA", "ESTELAR", "CRISTAL"}[mode]);
+        title.setTextColor(colors[mode]);
         title.setTextSize(28);
         title.setGravity(android.view.Gravity.CENTER);
         final FrameLayout.LayoutParams titleParams = new FrameLayout.LayoutParams(-1, -2,
@@ -350,9 +362,10 @@ public class MainActivity extends AppCompatActivity {
         title.animate().alpha(1f).setDuration(700).start();
         art.setScaleX(1.06f);
         art.setScaleY(1.06f);
-        art.animate().scaleX(1f).scaleY(1f).setDuration(1800).start();
+        art.setRotation(mode == 4 || mode == 5 ? -5f : 0f);
+        art.animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(1800).start();
         overlay.postDelayed(close, 2400);
-        sharedPreferences.edit().putBoolean("zk_sakura_intro_seen", true).apply();
+        sharedPreferences.edit().putBoolean(seenKey, true).apply();
     }
 
     @Override
