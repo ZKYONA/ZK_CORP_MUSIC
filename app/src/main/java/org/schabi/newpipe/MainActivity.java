@@ -336,7 +336,7 @@ public class MainActivity extends AppCompatActivity {
         if (mode == 0) {
             art.setImageResource(R.drawable.zk_temple_intro);
         } else {
-            art.setBackground(new org.schabi.newpipe.views.ZkMagicDrawable(
+            art.setBackground(new org.schabi.newpipe.views.ZkSceneDrawable(
                     mode, backgrounds[mode], colors[mode]));
         }
         art.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
