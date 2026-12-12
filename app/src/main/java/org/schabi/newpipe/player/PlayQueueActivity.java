@@ -135,13 +135,34 @@ public final class PlayQueueActivity extends AppCompatActivity
         glass.setStroke(1, accent);
         queueControlBinding.metadata.setBackground(reduced ? glass
                 : new org.schabi.newpipe.views.ZkMagicDrawable(mode, surface, accent));
+        final float density = getResources().getDisplayMetrics().density;
+        final int available = getResources().getConfiguration().screenHeightDp;
+        final int[] coverHeights = {180, 145, 155, 170, 185, 160};
+        final android.view.ViewGroup.LayoutParams coverParams =
+                queueControlBinding.zkCover.getLayoutParams();
+        coverParams.height = (int) (Math.min(coverHeights[mode],
+                Math.max(72, available / 4)) * density);
+        queueControlBinding.zkCover.setLayoutParams(coverParams);
+        queueControlBinding.zkCover.setScaleType(mode == 5
+                ? android.widget.ImageView.ScaleType.FIT_CENTER
+                : android.widget.ImageView.ScaleType.CENTER_CROP);
+        queueControlBinding.songName.setGravity(mode == 0 || mode == 3 || mode == 4
+                ? android.view.Gravity.CENTER : android.view.Gravity.START);
+        queueControlBinding.songName.setTextSize(mode == 1 ? 24 : 20);
+        final android.graphics.drawable.GradientDrawable playShape =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{surface, accent});
+        playShape.setCornerRadius((mode == 1 || mode == 5 ? 10 : 28) * density);
+        playShape.setStroke((int) density, accent);
+        queueControlBinding.controlPlayPause.setBackground(playShape);
         queueControlBinding.songName.setTextColor(0xffffffff);
         queueControlBinding.artistName.setTextColor(0xffeee7f2);
         queueControlBinding.seekBar.setProgressTintList(tint);
         queueControlBinding.seekBar.setThumbTintList(tint);
         queueControlBinding.currentTime.setTextColor(accent);
         queueControlBinding.endTime.setTextColor(accent);
-        queueControlBinding.controlPlayPause.setImageTintList(tint);
+        queueControlBinding.controlPlayPause.setImageTintList(android.content.res.ColorStateList.valueOf(0xffffffff));
         queueControlBinding.controlBackward.setImageTintList(tint);
         queueControlBinding.controlForward.setImageTintList(tint);
         queueControlBinding.controlFastForward.setImageTintList(tint);
@@ -759,6 +780,8 @@ public final class PlayQueueActivity extends AppCompatActivity
                 applyZkPlayerTheme();
             }
             zkLastTrack = track;
+            org.schabi.newpipe.util.image.CoilHelper.INSTANCE.loadThumbnail(
+                    queueControlBinding.zkCover, info.getThumbnails());
             queueControlBinding.songName.setText(info.getName());
             queueControlBinding.artistName.setText(info.getUploaderName());
 
