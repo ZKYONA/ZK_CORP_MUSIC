@@ -142,7 +142,28 @@ public final class PlayQueueActivity extends AppCompatActivity
                 queueControlBinding.zkCover.getLayoutParams();
         coverParams.height = (int) (Math.min(coverHeights[mode],
                 Math.max(72, available / 4)) * density);
+        coverParams.width = coverParams.height;
+        if (coverParams instanceof android.widget.LinearLayout.LayoutParams) {
+            ((android.widget.LinearLayout.LayoutParams) coverParams).gravity =
+                    android.view.Gravity.CENTER_HORIZONTAL;
+        }
         queueControlBinding.zkCover.setLayoutParams(coverParams);
+        final android.graphics.drawable.GradientDrawable coverRim =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{0xfff9eaff, accent, surface, accent});
+        final float coverRadius = mode == 1 || mode == 5 ? 16 * density
+                : coverParams.height / 2f;
+        coverRim.setCornerRadius(coverRadius);
+        queueControlBinding.zkCover.setBackground(coverRim);
+        queueControlBinding.zkCover.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(android.view.View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), coverRadius);
+            }
+        });
+        queueControlBinding.zkCover.setClipToOutline(true);
+        queueControlBinding.zkCover.setElevation(reduced ? 0 : 8 * density);
+        queueControlBinding.zkCover.setPadding(0, 0, 0, 0);
         queueControlBinding.zkCover.setScaleType(mode == 5
                 ? android.widget.ImageView.ScaleType.FIT_CENTER
                 : android.widget.ImageView.ScaleType.CENTER_CROP);
@@ -796,6 +817,14 @@ public final class PlayQueueActivity extends AppCompatActivity
             zkLastTrack = track;
             org.schabi.newpipe.util.image.CoilHelper.INSTANCE.loadThumbnail(
                     queueControlBinding.zkCover, info.getThumbnails());
+            if (!prefs.getBoolean("zk_reduce_effects", false)) {
+                queueControlBinding.zkCover.animate().cancel();
+                queueControlBinding.zkCover.setAlpha(.65f);
+                queueControlBinding.zkCover.setScaleX(.94f);
+                queueControlBinding.zkCover.setScaleY(.94f);
+                queueControlBinding.zkCover.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                        .setDuration(300).start();
+            }
             queueControlBinding.songName.setText(info.getName());
             queueControlBinding.artistName.setText(info.getUploaderName());
 
