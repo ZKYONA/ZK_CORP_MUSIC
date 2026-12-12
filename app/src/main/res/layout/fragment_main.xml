@@ -5,6 +5,20 @@
     android:layout_height="match_parent">
 
 
+    <TextView
+        android:id="@+id/zk_sakura_header"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_alignParentTop="true"
+        android:background="@drawable/zk_sakura_header"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="ZK MUSIC  •  桜"
+        android:textColor="#FAF5FF"
+        android:textSize="24sp"
+        android:fontFamily="sans-serif-medium" />
+
     <org.schabi.newpipe.views.ScrollableTabLayout
         android:id="@+id/main_tab_layout"
         android:layout_width="match_parent"
@@ -13,8 +27,8 @@
         android:background="?attr/colorPrimary"
         app:tabRippleColor="@color/white"
         app:tabIconTint="@color/white"
-        app:tabIndicatorColor="#FF5278"
-        app:tabSelectedTextColor="#FF5278"
+        app:tabIndicatorColor="#F28BAE"
+        app:tabSelectedTextColor="#F28BAE"
         app:tabGravity="fill"
         app:tabMinWidth="60dp" />
 
@@ -22,6 +36,7 @@
         android:id="@+id/pager"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/main_tab_layout" />
+        android:layout_above="@id/main_tab_layout"
+        android:layout_below="@id/zk_sakura_header" />
 
 </RelativeLayout>
