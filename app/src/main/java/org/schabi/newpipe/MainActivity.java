@@ -265,6 +265,24 @@ public class MainActivity extends AppCompatActivity {
         return gradient;
     }
 
+    private android.graphics.drawable.Drawable zkSceneArt(final int mode,
+            final int surface, final int accent) {
+        final String[] names = {"zk_sakura", "zk_antimagic", "zk_wind",
+                "zk_water", "zk_stellar", "zk_crystal"};
+        final int id = getResources().getIdentifier(names[mode], "drawable", getPackageName());
+        if (id == 0) {
+            return new org.schabi.newpipe.views.ZkSceneDrawable(mode, surface, accent);
+        }
+        final android.graphics.drawable.Drawable art =
+                androidx.core.content.ContextCompat.getDrawable(this, id);
+        final android.graphics.drawable.GradientDrawable shade =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{0xcc080711, 0x22080711, 0x88080711});
+        return new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{art, shade});
+    }
+
     private void applyZkTheme() {
         final int selected = Math.max(0, Math.min(5,
                 sharedPreferences.getInt("zk_visual_theme", 0)));
@@ -286,7 +304,7 @@ public class MainActivity extends AppCompatActivity {
                     (int) (20 * getResources().getDisplayMetrics().density), 0);
             final boolean reduced = sharedPreferences.getBoolean("zk_reduce_effects", false);
             header.setBackground(reduced ? zkGradient(surface, accent, 12f)
-                    : new org.schabi.newpipe.views.ZkSceneDrawable(selected, surface, accent));
+                    : zkSceneArt(selected, surface, accent));
             header.animate().cancel();
             header.setAlpha(1f);
             if (!reduced) {
