@@ -165,6 +165,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public boolean onCreateOptionsMenu(final Menu m) {
         this.menu = m;
+        m.add(0, 0x5a4b0002, 100, "Ecualizador");
         getMenuInflater().inflate(R.menu.menu_play_queue, m);
         getMenuInflater().inflate(R.menu.menu_play_queue_bg, m);
         buildAudioTrackMenu();
@@ -191,7 +192,10 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
         final int itemId = item.getItemId();
-        if (itemId == android.R.id.home) {
+        if (itemId == 0x5a4b0002) {
+            openZkEqualizer();
+            return true;
+        } else if (itemId == android.R.id.home) {
             finish();
             return true;
         } else if (itemId == R.id.action_settings) {
@@ -231,6 +235,27 @@ public final class PlayQueueActivity extends AppCompatActivity
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    private void openZkEqualizer() {
+        final int session = player == null ? 0 : player.getZkAudioSessionId();
+        if (session <= 0) {
+            android.widget.Toast.makeText(this, "Reproduce una canción primero",
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Intent intent = new Intent(
+                android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL);
+        intent.putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, session);
+        intent.putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, getPackageName());
+        intent.putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE,
+                android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC);
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException e) {
+            android.widget.Toast.makeText(this, "Ecualizador del sistema no disponible",
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
