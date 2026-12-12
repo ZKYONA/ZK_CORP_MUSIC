@@ -61,11 +61,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_above="@id/progress_bar"
-        android:background="?attr/selectableItemBackground"
+        android:background="@drawable/zk_player_panel"
+        android:layout_marginHorizontal="12dp"
         android:clickable="true"
         android:focusable="true"
         android:orientation="vertical"
-        android:padding="8dp"
+        android:padding="16dp"
         tools:ignore="RtlHardcoded,RtlSymmetry">
 
         <org.schabi.newpipe.views.NewPipeTextView
@@ -78,7 +79,8 @@
             android:scrollHorizontally="true"
             android:singleLine="true"
             android:textAppearance="?android:attr/textAppearanceLarge"
-            android:textSize="14sp"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-medium"
             tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis nec aliquam augue, eget cursus est. Ut id tristique enim, ut scelerisque tellus. Sed ultricies ipsum non mauris ultricies, commodo malesuada velit porta." />
 
         <LinearLayout
@@ -143,6 +145,8 @@
 
         <androidx.appcompat.widget.AppCompatSeekBar
             android:id="@+id/seek_bar"
+            android:progressTint="#F28BAE"
+            android:thumbTint="#F28BAE"
             style="@style/Widget.AppCompat.SeekBar"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -240,7 +244,7 @@
             android:layout_centerVertical="true"
             android:layout_marginLeft="5dp"
             android:layout_marginRight="5dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/zk_play_ring"
             android:clickable="true"
             android:focusable="true"
             android:scaleType="fitCenter"
