@@ -236,14 +236,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showZkEffects() {
-        final String[] keys = {"zk_auto_theme", "zk_reduce_effects", "zk_disable_intro"};
+        final String[] keys = {"zk_auto_theme", "zk_reduce_effects", "zk_disable_intro", "zk_track_theme"};
         final boolean[] values = new boolean[keys.length];
         for (int i = 0; i < keys.length; i++) {
             values[i] = sharedPreferences.getBoolean(keys[i], false);
         }
         new AlertDialog.Builder(this).setTitle("Personalización 3D")
                 .setMultiChoiceItems(new String[]{"Cambiar temática al iniciar",
-                        "Reducir efectos visuales", "Desactivar cinemática inicial"},
+                        "Reducir efectos visuales", "Desactivar cinemática inicial",
+                        "Cambiar temática entre canciones"},
                         values, (dialog, which, checked) -> values[which] = checked)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     final SharedPreferences.Editor editor = sharedPreferences.edit();
