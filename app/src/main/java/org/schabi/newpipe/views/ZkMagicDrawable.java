@@ -26,7 +26,7 @@ public final class ZkMagicDrawable extends Drawable {
         paint.setShader(new RadialGradient(w*.8f,h*.45f,h*.9f,
                 new int[]{(accent & 0xffffff)|0x66000000, accent & 0xffffff},
                 null, Shader.TileMode.CLAMP));
-        canvas.drawRect(0,0,w,h,paint);
+        canvas.drawRoundRect(0,0,w,h,h*.16f,h*.16f,paint);
         paint.setShader(null);
         paint.setColor((accent & 0xffffff)|0xaa000000);
         paint.setStyle(Paint.Style.STROKE);
@@ -41,7 +41,11 @@ public final class ZkMagicDrawable extends Drawable {
                     canvas.drawOval(x-rr*.27f,y-rr,x+rr*.27f,y,paint);
                     canvas.restore();
                 }
-            }else if(mode==2 || mode==3){
+            }else if(mode==2){
+                canvas.drawArc(x-rr,y-rr,x+rr,y+rr, i*35f, 255f,false,paint);
+                canvas.drawArc(x-rr*.65f,y-rr*.65f,x+rr*.65f,y+rr*.65f,
+                        180+i*35f, 150f,false,paint);
+            }else if(mode==3){
                 for(int k=0;k<3;k++){
                     float yy=y+(k-1)*rr*.4f;
                     p.moveTo(x-rr,yy);
@@ -57,6 +61,10 @@ public final class ZkMagicDrawable extends Drawable {
                     if(k==0)p.moveTo(px,py);else p.lineTo(px,py);
                 }
                 p.close();canvas.drawPath(p,paint);
+                if(mode==5){
+                    canvas.drawLine(x,y-rr,x,y+rr,paint);
+                    canvas.drawLine(x-rr,y,x+rr,y,paint);
+                }
             }
         }
         paint.setColor(0x44ffffff);
