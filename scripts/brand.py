@@ -24,6 +24,9 @@ def replace_text(path: Path, pattern: str, replacement: str, *, required: bool =
         path.write_text(updated, encoding="utf-8")
 
 
+shared_build = ROOT / "shared/build.gradle.kts"
+replace_text(shared_build, r'const val APP_NAME = "NewPipe"', 'const val APP_NAME = "ZK_CORP"', required=False)
+
 build_file = APP / "build.gradle.kts"
 replace_text(build_file, r'^(\s*applicationId\s*=\s*)[^\n]+', r'\1"com.zkcorp.tube"')
 replace_text(
@@ -32,8 +35,7 @@ replace_text(
     r'\1ZK_CORP\2',
 )
 
-settings = ROOT / "settings.gradle.kts"
-replace_text(settings, r'^rootProject\.name\s*=\s*"[^"]+"', 'rootProject.name = "ZK_CORP"')
+# Preserve the internal Gradle root name: Compose-generated resources depend on it.
 
 
 def replace_color(path: Path, key: str, value: str) -> None:
