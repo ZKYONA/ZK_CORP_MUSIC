@@ -178,6 +178,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setSupportActionBar(toolbarLayoutBinding.toolbar);
+        mainBinding.getRoot().post(this::applyZkTheme);
+        getSupportFragmentManager().addOnBackStackChangedListener(() ->
+                mainBinding.getRoot().post(this::applyZkTheme));
         try {
             setupDrawer();
         } catch (final Exception e) {
@@ -210,6 +213,50 @@ public class MainActivity extends AppCompatActivity {
         MigrationManager.showUserInfoIfPresent(this);
         if (savedInstanceState == null && !DeviceUtils.isTv(this)) {
             showSakuraIntro();
+        }
+    }
+
+    private void showZkThemePicker() {
+        final String[] names = {"Sakura Temple", "Antimagia", "Magia de viento",
+                "Magia de agua"};
+        final int current = Math.max(0, Math.min(3,
+                sharedPreferences.getInt("zk_visual_theme", 0)));
+        new AlertDialog.Builder(this).setTitle("Temática / Theme")
+                .setSingleChoiceItems(names, current, (dialog, which) -> {
+                    sharedPreferences.edit().putInt("zk_visual_theme", which).apply();
+                    applyZkTheme();
+                    dialog.dismiss();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void applyZkTheme() {
+        final int selected = Math.max(0, Math.min(3,
+                sharedPreferences.getInt("zk_visual_theme", 0)));
+        final int[] accents = {0xfff28bae, 0xffff4267, 0xff56e4aa, 0xff74c8ff};
+        final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d, 0xff122d49};
+        final int accent = accents[selected];
+        final int surface = surfaces[selected];
+        toolbarLayoutBinding.toolbar.setBackgroundColor(surface);
+        getWindow().setStatusBarColor(surface);
+        final android.widget.TextView header = findViewById(R.id.zk_sakura_header);
+        if (header != null) {
+            header.setText(new String[]{"ZK MUSIC  •  桜", "ZK MUSIC  •  ANTIMAGIA",
+                    "ZK MUSIC  •  VIENTO", "ZK MUSIC  •  AGUA"}[selected]);
+            header.setBackgroundResource(R.drawable.zk_sakura_header);
+            header.getBackground().mutate().setTint(selected == 0
+                    ? 0xffffffff : accent);
+            if (selected == 0) {
+                header.getBackground().setTintList(null);
+            }
+            header.setTextColor(selected == 0 ? 0xfffaf5ff : 0xff100d18);
+        }
+        final com.google.android.material.tabs.TabLayout tabs =
+                findViewById(R.id.main_tab_layout);
+        if (tabs != null) {
+            tabs.setBackgroundColor(surface);
+            tabs.setSelectedTabIndicatorColor(accent);
+            tabs.setTabTextColors(0xffe1dce5, accent);
+            tabs.setTabIconTint(android.content.res.ColorStateList.valueOf(accent));
         }
     }
 
@@ -773,6 +820,8 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "onCreateOptionsMenu() called with: menu = [" + menu + "]");
         }
         super.onCreateOptionsMenu(menu);
+        menu.add(0, 0x5a4b0001, 100, "Temática / Theme")
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
 
         final Fragment fragment =
                 getSupportFragmentManager().findFragmentById(R.id.fragment_holder);
@@ -796,6 +845,10 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "onOptionsItemSelected() called with: item = [" + item + "]");
         }
 
+        if (item.getItemId() == 0x5a4b0001) {
+            showZkThemePicker();
+            return true;
+        }
         if (item.getItemId() == android.R.id.home) {
             onHomeButtonPressed();
             return true;
