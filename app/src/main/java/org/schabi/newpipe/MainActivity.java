@@ -218,8 +218,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void showZkThemePicker() {
         final String[] names = {"Sakura Temple", "Antimagia", "Magia de viento",
-                "Magia de agua"};
-        final int current = Math.max(0, Math.min(3,
+                "Magia de agua", "Estelar", "Cristal"};
+        final int current = Math.max(0, Math.min(5,
                 sharedPreferences.getInt("zk_visual_theme", 0)));
         new AlertDialog.Builder(this).setTitle("Temática / Theme")
                 .setSingleChoiceItems(names, current, (dialog, which) -> {
@@ -241,10 +241,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyZkTheme() {
-        final int selected = Math.max(0, Math.min(3,
+        final int selected = Math.max(0, Math.min(5,
                 sharedPreferences.getInt("zk_visual_theme", 0)));
-        final int[] accents = {0xfff28bae, 0xffff4267, 0xff56e4aa, 0xff74c8ff};
-        final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d, 0xff122d49};
+        final int[] accents = {0xfff28bae, 0xffff4267, 0xff56e4aa, 0xff74c8ff, 0xffffcf65, 0xffbd9aff};
+        final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d, 0xff122d49, 0xff39270e, 0xff29174b};
         final int accent = accents[selected];
         final int surface = surfaces[selected];
         toolbarLayoutBinding.toolbar.setBackground(zkGradient(surface, accent, 0f));
@@ -252,21 +252,20 @@ public class MainActivity extends AppCompatActivity {
         final android.widget.TextView header = findViewById(R.id.zk_sakura_header);
         if (header != null) {
             header.setText(new String[]{"ZK MUSIC  •  桜", "ZK MUSIC  •  ANTIMAGIA",
-                    "ZK MUSIC  •  VIENTO", "ZK MUSIC  •  AGUA"}[selected]);
-            header.setBackgroundResource(R.drawable.zk_sakura_header);
-            header.getBackground().mutate().setTint(selected == 0
-                    ? 0xffffffff : accent);
-            if (selected == 0) {
-                header.getBackground().setTintList(null);
-            }
+                    "ZK MUSIC  •  VIENTO", "ZK MUSIC  •  AGUA",
+                    "ZK MUSIC  •  ESTELAR", "ZK MUSIC  •  CRISTAL"}[selected]);
             header.setTextColor(0xfffaf5ff);
-            if (selected != 0) {
-                final android.graphics.drawable.GradientDrawable panel =
-                        zkGradient(surface, accent, 16f);
-                panel.setStroke((int) Math.max(1, getResources().getDisplayMetrics().density),
-                        androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 120));
-                header.setBackground(panel);
-            }
+            header.setBackground(new org.schabi.newpipe.views.ZkMagicDrawable(
+                    selected, surface, accent));
+            final int[] heights = {100, 84, 112, 120, 96, 108};
+            final ViewGroup.LayoutParams params = header.getLayoutParams();
+            params.height = (int) (heights[selected]
+                    * getResources().getDisplayMetrics().density);
+            header.setLayoutParams(params);
+            header.setGravity(selected == 1 || selected == 4
+                    ? android.view.Gravity.CENTER : android.view.Gravity.CENTER_VERTICAL);
+            header.setElevation(4 * getResources().getDisplayMetrics().density);
+            header.setOnClickListener(v -> showZkThemePicker());
         }
         final com.google.android.material.tabs.TabLayout tabs =
                 findViewById(R.id.main_tab_layout);
