@@ -229,6 +229,17 @@ public class MainActivity extends AppCompatActivity {
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
+    private android.graphics.drawable.GradientDrawable zkGradient(
+            final int surface, final int accent, final float radiusDp) {
+        final int middle = androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.24f);
+        final android.graphics.drawable.GradientDrawable gradient =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{surface, middle, 0xff100d18});
+        gradient.setCornerRadius(radiusDp * getResources().getDisplayMetrics().density);
+        return gradient;
+    }
+
     private void applyZkTheme() {
         final int selected = Math.max(0, Math.min(3,
                 sharedPreferences.getInt("zk_visual_theme", 0)));
@@ -236,7 +247,7 @@ public class MainActivity extends AppCompatActivity {
         final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d, 0xff122d49};
         final int accent = accents[selected];
         final int surface = surfaces[selected];
-        toolbarLayoutBinding.toolbar.setBackgroundColor(surface);
+        toolbarLayoutBinding.toolbar.setBackground(zkGradient(surface, accent, 0f));
         getWindow().setStatusBarColor(surface);
         final android.widget.TextView header = findViewById(R.id.zk_sakura_header);
         if (header != null) {
@@ -248,12 +259,19 @@ public class MainActivity extends AppCompatActivity {
             if (selected == 0) {
                 header.getBackground().setTintList(null);
             }
-            header.setTextColor(selected == 0 ? 0xfffaf5ff : 0xff100d18);
+            header.setTextColor(0xfffaf5ff);
+            if (selected != 0) {
+                final android.graphics.drawable.GradientDrawable panel =
+                        zkGradient(surface, accent, 16f);
+                panel.setStroke((int) Math.max(1, getResources().getDisplayMetrics().density),
+                        androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 120));
+                header.setBackground(panel);
+            }
         }
         final com.google.android.material.tabs.TabLayout tabs =
                 findViewById(R.id.main_tab_layout);
         if (tabs != null) {
-            tabs.setBackgroundColor(surface);
+            tabs.setBackground(zkGradient(surface, accent, 18f));
             tabs.setSelectedTabIndicatorColor(accent);
             tabs.setTabTextColors(0xffe1dce5, accent);
             tabs.setTabIconTint(android.content.res.ColorStateList.valueOf(accent));
