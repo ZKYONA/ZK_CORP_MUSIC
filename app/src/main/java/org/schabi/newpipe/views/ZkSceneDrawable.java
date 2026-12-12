@@ -42,6 +42,26 @@ public final class ZkSceneDrawable extends Drawable {
             else if(mode==5 || mode==1){ Path gem=new Path();gem.moveTo(x,y-7);gem.lineTo(x+4,y);gem.lineTo(x,y+7);gem.lineTo(x-4,y);gem.close();c.drawPath(gem,p); }
             else { p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f);c.drawArc(x,y,x+36,y+12,mode==2?30:0,180,false,p);p.setStyle(Paint.Style.FILL); }
         }
+        // Deterministic fine grain and luminous magical ribbons.
+        p.setShader(null);
+        for (int i = 0; i < 700; i++) {
+            final float x = ((i * 137 + 31) % 997) * 400f / 997f;
+            final float y = ((i * 271 + 17) % 991) * 240f / 991f;
+            p.setColor((i % 3 == 0 ? 0x16ffffff : (accent & 0xffffff) | 0x10000000));
+            c.drawCircle(x, y, i % 7 == 0 ? 1.2f : .45f, p);
+        }
+        p.setStyle(Paint.Style.STROKE);
+        for (int j = 0; j < 5; j++) {
+            final Path ribbon = new Path();
+            ribbon.moveTo(-20, 180 + j * 7);
+            ribbon.cubicTo(90, 70 + j * 9, 240, 290 - j * 13, 430, 30 + j * 12);
+            p.setStrokeWidth(8 - j);
+            p.setShader(new LinearGradient(0, 180, 400, 30,
+                    new int[]{0x00ffffff, (accent & 0xffffff) | 0x55000000,
+                            0x66ffffff, 0x00ffffff}, null, Shader.TileMode.CLAMP));
+            c.drawPath(ribbon, p);
+        }
+        p.setStyle(Paint.Style.FILL);
         p.setShader(new LinearGradient(0,0,260,0,new int[]{0xe6080711,0x00080711},null,Shader.TileMode.CLAMP));
         c.drawRect(0,0,400,240,p);p.setShader(null);c.restore();
     }
