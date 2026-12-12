@@ -276,20 +276,20 @@ public class MainActivity extends AppCompatActivity {
         getWindow().setStatusBarColor(surface);
         final android.widget.TextView header = findViewById(R.id.zk_sakura_header);
         if (header != null) {
-            header.setText(new String[]{"ZK MUSIC  •  桜", "ZK MUSIC  •  ANTIMAGIA",
-                    "ZK MUSIC  •  VIENTO", "ZK MUSIC  •  AGUA",
-                    "ZK MUSIC  •  ESTELAR", "ZK MUSIC  •  CRISTAL"}[selected]);
+            header.setText(new String[]{"BLACK SAKURA  桜\nTu mundo musical", "ANTIMAGIA\nRompe los límites",
+                    "VIENTO\nFluye con tu música", "AGUA\nSumérgete en el sonido",
+                    "ESTELAR\nExplora tu universo", "CRISTAL\nSonido en otra dimensión"}[selected]);
             header.setTextColor(0xfffaf5ff);
             final boolean reduced = sharedPreferences.getBoolean("zk_reduce_effects", false);
             header.setBackground(reduced ? zkGradient(surface, accent, 12f)
-                    : new org.schabi.newpipe.views.ZkMagicDrawable(selected, surface, accent));
+                    : new org.schabi.newpipe.views.ZkSceneDrawable(selected, surface, accent));
             header.animate().cancel();
             header.setAlpha(1f);
             if (!reduced) {
                 header.setAlpha(0.65f);
                 header.animate().alpha(1f).setDuration(280).start();
             }
-            final int[] heights = {100, 84, 112, 120, 96, 108};
+            final int[] heights = {156, 128, 144, 150, 160, 138};
             final ViewGroup.LayoutParams params = header.getLayoutParams();
             params.height = (int) (heights[selected]
                     * getResources().getDisplayMetrics().density);
@@ -302,7 +302,8 @@ public class MainActivity extends AppCompatActivity {
         final com.google.android.material.tabs.TabLayout tabs =
                 findViewById(R.id.main_tab_layout);
         if (tabs != null) {
-            tabs.setBackground(zkGradient(surface, accent, 18f));
+            tabs.setBackground(zkGradient(surface, accent, 24f));
+            tabs.setElevation(8 * getResources().getDisplayMetrics().density);
             tabs.setSelectedTabIndicatorColor(accent);
             tabs.setTabTextColors(0xffe1dce5, accent);
             tabs.setTabIconTint(android.content.res.ColorStateList.valueOf(accent));
