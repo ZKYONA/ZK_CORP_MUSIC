@@ -69,6 +69,16 @@
         android:padding="16dp"
         tools:ignore="RtlHardcoded,RtlSymmetry">
 
+        <ImageView
+            android:id="@+id/zk_cover"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginBottom="12dp"
+            android:scaleType="centerCrop"
+            android:background="@drawable/zk_art_round"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no" />
+
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/song_name"
             android:layout_width="match_parent"
