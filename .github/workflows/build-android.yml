@@ -1,0 +1,75 @@
+name: Construir ZK_CORP APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Importar fuente y compilar Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Descargar repositorio ZK_CORP
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Importar NewPipe y aplicar marca (solo primera vez)
+        if: ${{ hashFiles('gradlew') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream_dir="$(mktemp -d)"
+          git clone --filter=blob:none https://github.com/TeamNewPipe/NewPipe.git "$upstream_dir"
+          git -C "$upstream_dir" checkout --detach a3e8fdeb0857f5854963a9ece9c3f099d78fc088
+          rsync -a --exclude='.git' --exclude='.github' "$upstream_dir/" ./
+          rm -rf "$upstream_dir"
+          python3 scripts/brand.py
+          chmod +x gradlew
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "feat: importar NewPipe y personalizar ZK_CORP"
+          git push origin HEAD:main
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar plataforma Android
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Verificar Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Compilar ZK_CORP (APK de pruebas)
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --stacktrace --no-daemon -DskipFormatKtlint
+
+      - name: Publicar APK para Samsung Galaxy A06
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZK_CORP-Android-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Resumen
+        if: success()
+        run: |
+          echo "### ZK_CORP Personal Premium" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK debug generada. Descarga el artefacto ZK_CORP-Android-debug." >> "$GITHUB_STEP_SUMMARY"
+          echo "Basado en NewPipe GPL-3.0-or-later; uso personal, sin anuncios propios." >> "$GITHUB_STEP_SUMMARY"
