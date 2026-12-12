@@ -256,16 +256,20 @@ public final class PlayQueueActivity extends AppCompatActivity
                 try { eq.setEnabled(checked); } catch (RuntimeException ignored) { }
             });
             final short[] range = eq.getBandLevelRange();
+            final java.util.List<SeekBar> sliders = new java.util.ArrayList<>();
+            final java.util.List<android.widget.TextView> labels = new java.util.ArrayList<>();
             for (short band = 0; band < eq.getNumberOfBands(); band++) {
                 final short index = band;
                 final android.widget.TextView label = new android.widget.TextView(this);
                 final int hz = eq.getCenterFreq(index) / 1000;
-                label.setText(hz + " Hz");
+                label.setText(hz + " Hz  •  " + (eq.getBandLevel(index) / 100f) + " dB");
+                labels.add(label);
                 panel.addView(label);
                 final SeekBar slider = new SeekBar(this);
                 slider.setMax(range[1] - range[0]);
                 slider.setProgress(eq.getBandLevel(index) - range[0]);
                 panel.addView(slider);
+                sliders.add(slider);
                 slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                     @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
                         if (user) {
@@ -279,6 +283,35 @@ public final class PlayQueueActivity extends AppCompatActivity
                     @Override public void onStopTrackingTouch(SeekBar bar) { }
                 });
             }
+            final android.widget.Button profiles = new android.widget.Button(this);
+            profiles.setText("Perfiles musicales");
+            panel.addView(profiles, 1);
+            profiles.setOnClickListener(v -> {
+                final String[] names = {"Plano", "Reggaetón", "Trap", "Anime",
+                        "Graves", "Voces", "Rock"};
+                final int[][] curves = {{0,0,0}, {5,0,2}, {6,-2,3}, {2,3,4},
+                        {6,0,0}, {-2,4,2}, {4,-1,4}};
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("Perfil de sonido")
+                        .setItems(names, (dialog, which) -> {
+                            try {
+                                for (short band = 0; band < eq.getNumberOfBands(); band++) {
+                                    final int hz = eq.getCenterFreq(band) / 1000;
+                                    final int group = hz < 250 ? 0 : hz < 4000 ? 1 : 2;
+                                    final short gain = (short) Math.max(range[0],
+                                            Math.min(range[1], curves[which][group] * 100));
+                                    eq.setBandLevel(band, gain);
+                                    sliders.get(band).setProgress(gain - range[0]);
+                                    labels.get(band).setText(hz + " Hz  •  " + gain / 100f + " dB");
+                                }
+                                eq.setEnabled(true);
+                                enabled.setChecked(eq.getEnabled());
+                            } catch (RuntimeException e) {
+                                android.widget.Toast.makeText(this, "Perfil no disponible",
+                                        android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        }).show();
+            });
             final android.widget.ScrollView scroll = new android.widget.ScrollView(this);
             scroll.addView(panel);
             new androidx.appcompat.app.AlertDialog.Builder(this)
