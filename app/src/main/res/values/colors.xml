@@ -25,9 +25,9 @@
     <color name="light_border_color">#33000000</color>
 
     <!-- Dark Theme -->
-    <color name="dark_background_color">#101014</color>
-    <color name="dark_dialog_background_color">#25252D</color>
-    <color name="dark_settings_accent_color">#FF5278</color>
+    <color name="dark_background_color">#100D18</color>
+    <color name="dark_dialog_background_color">#30203D</color>
+    <color name="dark_settings_accent_color">#F28BAE</color>
     <color name="dark_separator_color">#0affffff</color>
     <color name="dark_ripple_color">#48ffffff</color>
     <color name="dark_selected_color">#2affffff</color>
@@ -36,8 +36,8 @@
     <color name="dark_license_background_color">#424242</color>
     <color name="dark_license_text_color">#ffffff</color>
     <color name="dark_queue_background_color">#af000000</color>
-    <color name="dark_card_item_background_color">#1C1C24</color>
-    <color name="dark_card_item_contrast_color">#30303B</color>
+    <color name="dark_card_item_background_color">#191323</color>
+    <color name="dark_card_item_contrast_color">#30203D</color>
     <color name="dark_border_color">#33FFFFFF</color>
 
     <!-- Black Theme -->
