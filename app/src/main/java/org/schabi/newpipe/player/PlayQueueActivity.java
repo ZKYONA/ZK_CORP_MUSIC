@@ -149,13 +149,27 @@ public final class PlayQueueActivity extends AppCompatActivity
         queueControlBinding.songName.setGravity(mode == 0 || mode == 3 || mode == 4
                 ? android.view.Gravity.CENTER : android.view.Gravity.START);
         queueControlBinding.songName.setTextSize(mode == 1 ? 24 : 20);
-        final android.graphics.drawable.GradientDrawable playShape =
+        final float radius = (mode == 1 || mode == 5 ? 12 : 50) * density;
+        final android.graphics.drawable.GradientDrawable rim =
                 new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                        new int[]{surface, accent});
-        playShape.setCornerRadius((mode == 1 || mode == 5 ? 10 : 28) * density);
-        playShape.setStroke((int) density, accent);
-        queueControlBinding.controlPlayPause.setBackground(playShape);
+                        new int[]{0xfff9eaff, accent, surface, accent});
+        rim.setCornerRadius(radius);
+        final android.graphics.drawable.GradientDrawable core =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{androidx.core.graphics.ColorUtils.blendARGB(accent, 0xffffffff, .25f),
+                                surface, 0xff100a19});
+        core.setCornerRadius(radius);
+        final android.graphics.drawable.LayerDrawable playShape =
+                new android.graphics.drawable.LayerDrawable(
+                        new android.graphics.drawable.Drawable[]{rim, core});
+        final int inset = Math.max(1, (int) (2 * density));
+        playShape.setLayerInset(1, inset, inset, inset, inset);
+        queueControlBinding.controlPlayPause.setBackground(
+                new android.graphics.drawable.RippleDrawable(
+                        android.content.res.ColorStateList.valueOf(0x66ffffff), playShape, null));
+        queueControlBinding.controlPlayPause.setElevation(reduced ? 0 : 6 * density);
         queueControlBinding.songName.setTextColor(0xffffffff);
         queueControlBinding.artistName.setTextColor(0xffeee7f2);
         queueControlBinding.seekBar.setProgressTintList(tint);
