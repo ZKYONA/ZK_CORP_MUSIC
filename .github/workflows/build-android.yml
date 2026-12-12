@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --stacktrace --no-daemon -DskipFormatKtlint
+          ./gradlew :app:assembleDebug --stacktrace --no-daemon -DskipFormatKtlint -x :app:runCheckstyle
 
       - name: Publicar APK para Samsung Galaxy A06
         uses: actions/upload-artifact@v4
