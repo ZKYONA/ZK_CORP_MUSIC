@@ -280,6 +280,10 @@ public class MainActivity extends AppCompatActivity {
                     "VIENTO\nFluye con tu música", "AGUA\nSumérgete en el sonido",
                     "ESTELAR\nExplora tu universo", "CRISTAL\nSonido en otra dimensión"}[selected]);
             header.setTextColor(0xfffaf5ff);
+            header.setTextSize(selected == 0 ? 22 : 24);
+            header.setShadowLayer(5f, 0f, 2f, 0xff100818);
+            header.setPadding((int) (20 * getResources().getDisplayMetrics().density), 0,
+                    (int) (20 * getResources().getDisplayMetrics().density), 0);
             final boolean reduced = sharedPreferences.getBoolean("zk_reduce_effects", false);
             header.setBackground(reduced ? zkGradient(surface, accent, 12f)
                     : new org.schabi.newpipe.views.ZkSceneDrawable(selected, surface, accent));
@@ -306,7 +310,9 @@ public class MainActivity extends AppCompatActivity {
             tabs.setElevation(8 * getResources().getDisplayMetrics().density);
             tabs.setSelectedTabIndicatorColor(accent);
             tabs.setTabTextColors(0xffe1dce5, accent);
-            tabs.setTabIconTint(android.content.res.ColorStateList.valueOf(accent));
+            tabs.setTabIconTint(new android.content.res.ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_selected}, new int[]{}},
+                    new int[]{accent, 0xffd4cbdc}));
         }
     }
 
