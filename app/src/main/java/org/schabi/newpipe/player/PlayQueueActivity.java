@@ -67,6 +67,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     private ServiceConnection serviceConnection;
 
     private boolean seeking;
+    private String zkLastTrack;
 
     /**
      * The calculated max width for {@code R.id.queue_total_duration}
@@ -604,6 +605,17 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public void onMetadataUpdate(final StreamInfo info, final PlayQueue queue) {
         if (info != null) {
+            final String track = info.getUrl();
+            final android.content.SharedPreferences prefs =
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+            if (zkLastTrack != null && !zkLastTrack.equals(track)
+                    && prefs.getBoolean("zk_track_theme", false)) {
+                final int next = (Math.max(0, Math.min(5,
+                        prefs.getInt("zk_visual_theme", 0))) + 1) % 6;
+                prefs.edit().putInt("zk_visual_theme", next).apply();
+                applyZkPlayerTheme();
+            }
+            zkLastTrack = track;
             queueControlBinding.songName.setText(info.getName());
             queueControlBinding.artistName.setText(info.getUploaderName());
 
