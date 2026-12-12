@@ -209,6 +209,8 @@ public final class Player implements PlaybackListener, Listener {
     //////////////////////////////////////////////////////////////////////////*/
 
     private ExoPlayer simpleExoPlayer;
+    private android.media.audiofx.Equalizer zkEqualizer;
+    private int zkEqSession;
     private AudioReactor audioReactor;
 
     @NonNull
@@ -678,6 +680,7 @@ public final class Player implements PlaybackListener, Listener {
         if (!exoPlayerIsNull()) {
             simpleExoPlayer.removeListener(this);
             simpleExoPlayer.stop();
+            releaseZkEqualizer();
             simpleExoPlayer.release();
         }
         if (isProgressLoopRunning()) {
@@ -2332,6 +2335,29 @@ public final class Player implements PlaybackListener, Listener {
 
     public int getCurrentState() {
         return currentState;
+    }
+
+    private void releaseZkEqualizer() {
+        if (zkEqualizer != null) {
+            zkEqualizer.release();
+            zkEqualizer = null;
+        }
+        zkEqSession = 0;
+    }
+
+    public android.media.audiofx.Equalizer getZkEqualizer() {
+        final int session = getZkAudioSessionId();
+        if (session <= 0) return null;
+        if (zkEqualizer != null && zkEqSession == session) return zkEqualizer;
+        releaseZkEqualizer();
+        try {
+            zkEqualizer = new android.media.audiofx.Equalizer(0, session);
+            zkEqSession = session;
+            return zkEqualizer;
+        } catch (RuntimeException e) {
+            releaseZkEqualizer();
+            return null;
+        }
     }
 
     public int getZkAudioSessionId() {
