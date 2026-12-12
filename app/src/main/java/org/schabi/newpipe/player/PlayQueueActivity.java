@@ -96,6 +96,7 @@ public final class PlayQueueActivity extends AppCompatActivity
 
         queueControlBinding = ActivityPlayerQueueControlBinding.inflate(getLayoutInflater());
         setContentView(queueControlBinding.getRoot());
+        applyZkPlayerTheme();
 
         setSupportActionBar(queueControlBinding.toolbar);
         if (getSupportActionBar() != null) {
@@ -105,6 +106,40 @@ public final class PlayQueueActivity extends AppCompatActivity
 
         serviceConnection = getServiceConnection();
         bind();
+    }
+
+    private void applyZkPlayerTheme() {
+        final android.content.SharedPreferences prefs =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+        final int mode = Math.max(0, Math.min(5, prefs.getInt("zk_visual_theme", 0)));
+        final int[] accents = {0xfff28bae, 0xffff4267, 0xff56e4aa,
+                0xff74c8ff, 0xffffcf65, 0xffbd9aff};
+        final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d,
+                0xff122d49, 0xff39270e, 0xff29174b};
+        final int accent = accents[mode];
+        final int surface = surfaces[mode];
+        final boolean reduced = prefs.getBoolean("zk_reduce_effects", false);
+        final android.content.res.ColorStateList tint =
+                android.content.res.ColorStateList.valueOf(accent);
+        final android.graphics.drawable.GradientDrawable glass =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{surface, 0xff17121f, surface});
+        glass.setCornerRadius(18 * getResources().getDisplayMetrics().density);
+        glass.setStroke(1, accent);
+        queueControlBinding.metadata.setBackground(reduced ? glass
+                : new org.schabi.newpipe.views.ZkMagicDrawable(mode, surface, accent));
+        queueControlBinding.songName.setTextColor(0xffffffff);
+        queueControlBinding.artistName.setTextColor(0xffeee7f2);
+        queueControlBinding.seekBar.setProgressTintList(tint);
+        queueControlBinding.seekBar.setThumbTintList(tint);
+        queueControlBinding.currentTime.setTextColor(accent);
+        queueControlBinding.endTime.setTextColor(accent);
+        queueControlBinding.controlPlayPause.setImageTintList(tint);
+        queueControlBinding.controlBackward.setImageTintList(tint);
+        queueControlBinding.controlForward.setImageTintList(tint);
+        queueControlBinding.toolbar.setBackgroundColor(surface);
+        getWindow().setStatusBarColor(surface);
     }
 
     @Override
