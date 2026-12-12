@@ -237,6 +237,18 @@ public final class PlayQueueActivity extends AppCompatActivity
         return super.onOptionsItemSelected(item);
     }
 
+    private void saveZkEqualizer(android.media.audiofx.Equalizer eq) {
+        try {
+            final android.content.SharedPreferences.Editor editor =
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit();
+            editor.putBoolean("zk_eq_enabled", eq.getEnabled());
+            for (short band = 0; band < eq.getNumberOfBands(); band++) {
+                editor.putInt("zk_eq_" + eq.getCenterFreq(band), eq.getBandLevel(band));
+            }
+            editor.apply();
+        } catch (RuntimeException ignored) { }
+    }
+
     private void openZkEqualizer() {
         final android.media.audiofx.Equalizer eq = player == null ? null : player.getZkEqualizer();
         if (eq == null) {
@@ -253,7 +265,7 @@ public final class PlayQueueActivity extends AppCompatActivity
             enabled.setChecked(eq.getEnabled());
             panel.addView(enabled);
             enabled.setOnCheckedChangeListener((button, checked) -> {
-                try { eq.setEnabled(checked); } catch (RuntimeException ignored) { }
+                try { eq.setEnabled(checked); saveZkEqualizer(eq); } catch (RuntimeException ignored) { }
             });
             final short[] range = eq.getBandLevelRange();
             final java.util.List<SeekBar> sliders = new java.util.ArrayList<>();
@@ -280,7 +292,7 @@ public final class PlayQueueActivity extends AppCompatActivity
                         }
                     }
                     @Override public void onStartTrackingTouch(SeekBar bar) { }
-                    @Override public void onStopTrackingTouch(SeekBar bar) { }
+                    @Override public void onStopTrackingTouch(SeekBar bar) { saveZkEqualizer(eq); }
                 });
             }
             final android.widget.Button profiles = new android.widget.Button(this);
@@ -306,6 +318,7 @@ public final class PlayQueueActivity extends AppCompatActivity
                                 }
                                 eq.setEnabled(true);
                                 enabled.setChecked(eq.getEnabled());
+                                saveZkEqualizer(eq);
                             } catch (RuntimeException e) {
                                 android.widget.Toast.makeText(this, "Perfil no disponible",
                                         android.widget.Toast.LENGTH_SHORT).show();
