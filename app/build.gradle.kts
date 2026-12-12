@@ -41,7 +41,7 @@ configure<ApplicationExtension> {
 
     defaultConfig {
         applicationId = "com.zkcorp.tube"
-        resValue("string", "app_name", "ZK_CORP")
+        resValue("string", "app_name", "ZK_CORP MUSIC")
         minSdk {
             version = release(NEWPIPE_VERSION_SDK_MIN)
         }
@@ -64,17 +64,17 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".debug"
-                resValue("string", "app_name", "ZK_CORP")
+                resValue("string", "app_name", "ZK_CORP MUSIC")
             } else {
                 applicationIdSuffix = ".debug.$normalizedWorkingBranch"
-                resValue("string", "app_name", "ZK_CORP")
+                resValue("string", "app_name", "ZK_CORP MUSIC")
             }
         }
 
         release {
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
-                resValue("string", "app_name", "ZK_CORP")
+                resValue("string", "app_name", "ZK_CORP MUSIC")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -92,10 +92,10 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".continuous"
-                resValue("string", "app_name", "ZK_CORP")
+                resValue("string", "app_name", "ZK_CORP MUSIC")
             } else {
                 applicationIdSuffix = ".continuous.$normalizedWorkingBranch"
-                resValue("string", "app_name", "ZK_CORP")
+                resValue("string", "app_name", "ZK_CORP MUSIC")
             }
         }
     }
