@@ -178,6 +178,11 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setSupportActionBar(toolbarLayoutBinding.toolbar);
+        if (savedInstanceState == null && sharedPreferences.getBoolean("zk_auto_theme", false)) {
+            sharedPreferences.edit().putInt("zk_visual_theme",
+                    (Math.max(0, Math.min(5, sharedPreferences.getInt("zk_visual_theme", 0))) + 1) % 6)
+                    .apply();
+        }
         mainBinding.getRoot().post(this::applyZkTheme);
         getSupportFragmentManager().addOnBackStackChangedListener(() ->
                 mainBinding.getRoot().post(this::applyZkTheme));
@@ -226,6 +231,25 @@ public class MainActivity extends AppCompatActivity {
                     sharedPreferences.edit().putInt("zk_visual_theme", which).apply();
                     applyZkTheme();
                     dialog.dismiss();
+                }).setNeutralButton("Efectos", (dialog, which) -> showZkEffects())
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void showZkEffects() {
+        final String[] keys = {"zk_auto_theme", "zk_reduce_effects", "zk_disable_intro"};
+        final boolean[] values = new boolean[keys.length];
+        for (int i = 0; i < keys.length; i++) {
+            values[i] = sharedPreferences.getBoolean(keys[i], false);
+        }
+        new AlertDialog.Builder(this).setTitle("Personalización 3D")
+                .setMultiChoiceItems(new String[]{"Cambiar temática al iniciar",
+                        "Reducir efectos visuales", "Desactivar cinemática inicial"},
+                        values, (dialog, which, checked) -> values[which] = checked)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    final SharedPreferences.Editor editor = sharedPreferences.edit();
+                    for (int i = 0; i < keys.length; i++) editor.putBoolean(keys[i], values[i]);
+                    editor.apply();
+                    applyZkTheme();
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
@@ -255,8 +279,15 @@ public class MainActivity extends AppCompatActivity {
                     "ZK MUSIC  •  VIENTO", "ZK MUSIC  •  AGUA",
                     "ZK MUSIC  •  ESTELAR", "ZK MUSIC  •  CRISTAL"}[selected]);
             header.setTextColor(0xfffaf5ff);
-            header.setBackground(new org.schabi.newpipe.views.ZkMagicDrawable(
-                    selected, surface, accent));
+            final boolean reduced = sharedPreferences.getBoolean("zk_reduce_effects", false);
+            header.setBackground(reduced ? zkGradient(surface, accent, 12f)
+                    : new org.schabi.newpipe.views.ZkMagicDrawable(selected, surface, accent));
+            header.animate().cancel();
+            header.setAlpha(1f);
+            if (!reduced) {
+                header.setAlpha(0.65f);
+                header.animate().alpha(1f).setDuration(280).start();
+            }
             final int[] heights = {100, 84, 112, 120, 96, 108};
             final ViewGroup.LayoutParams params = header.getLayoutParams();
             params.height = (int) (heights[selected]
@@ -278,7 +309,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSakuraIntro() {
-        if (sharedPreferences.getBoolean("zk_sakura_intro_seen", false)) {
+        if (sharedPreferences.getBoolean("zk_sakura_intro_seen", false)
+                || sharedPreferences.getBoolean("zk_disable_intro", false)
+                || sharedPreferences.getBoolean("zk_reduce_effects", false)) {
             return;
         }
         final ViewGroup root = findViewById(android.R.id.content);
