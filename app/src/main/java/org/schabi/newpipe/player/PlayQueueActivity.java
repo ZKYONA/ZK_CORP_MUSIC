@@ -238,6 +238,59 @@ public final class PlayQueueActivity extends AppCompatActivity
     }
 
     private void openZkEqualizer() {
+        final android.media.audiofx.Equalizer eq = player == null ? null : player.getZkEqualizer();
+        if (eq == null) {
+            openZkSystemEqualizer();
+            return;
+        }
+        try {
+            final android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+            panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+            final int pad = (int) (16 * getResources().getDisplayMetrics().density);
+            panel.setPadding(pad, pad, pad, pad);
+            final android.widget.Switch enabled = new android.widget.Switch(this);
+            enabled.setText("Activar ecualizador");
+            enabled.setChecked(eq.getEnabled());
+            panel.addView(enabled);
+            enabled.setOnCheckedChangeListener((button, checked) -> {
+                try { eq.setEnabled(checked); } catch (RuntimeException ignored) { }
+            });
+            final short[] range = eq.getBandLevelRange();
+            for (short band = 0; band < eq.getNumberOfBands(); band++) {
+                final short index = band;
+                final android.widget.TextView label = new android.widget.TextView(this);
+                final int hz = eq.getCenterFreq(index) / 1000;
+                label.setText(hz + " Hz");
+                panel.addView(label);
+                final SeekBar slider = new SeekBar(this);
+                slider.setMax(range[1] - range[0]);
+                slider.setProgress(eq.getBandLevel(index) - range[0]);
+                panel.addView(slider);
+                slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
+                        if (user) {
+                            try {
+                                eq.setBandLevel(index, (short) (value + range[0]));
+                                label.setText(hz + " Hz  •  " + ((value + range[0]) / 100f) + " dB");
+                            } catch (RuntimeException ignored) { }
+                        }
+                    }
+                    @Override public void onStartTrackingTouch(SeekBar bar) { }
+                    @Override public void onStopTrackingTouch(SeekBar bar) { }
+                });
+            }
+            final android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+            scroll.addView(panel);
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("ZK Audio Studio").setView(scroll)
+                    .setNeutralButton("Sistema", (dialog, which) -> openZkSystemEqualizer())
+                    .setPositiveButton(android.R.string.ok, null).show();
+        } catch (RuntimeException e) {
+            openZkSystemEqualizer();
+        }
+    }
+
+    private void openZkSystemEqualizer() {
         final int session = player == null ? 0 : player.getZkAudioSessionId();
         if (session <= 0) {
             android.widget.Toast.makeText(this, "Reproduce una canción primero",
