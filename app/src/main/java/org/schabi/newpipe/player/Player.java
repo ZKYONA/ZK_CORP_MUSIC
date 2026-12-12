@@ -1071,6 +1071,9 @@ public final class Player implements PlaybackListener, Listener {
 
     @Override
     public void onPlaybackStateChanged(final int playbackState) {
+        if (playbackState == com.google.android.exoplayer2.Player.STATE_READY) {
+            restoreZkAudioEffects();
+        }
         if (DEBUG) {
             Log.d(TAG, "ExoPlayer - onPlaybackStateChanged() called with: "
                     + "playbackState = [" + playbackState + "]");
@@ -2335,6 +2338,21 @@ public final class Player implements PlaybackListener, Listener {
 
     public int getCurrentState() {
         return currentState;
+    }
+
+    @Override
+    public void onAudioSessionIdChanged(final int audioSessionId) {
+        restoreZkAudioEffects();
+    }
+
+    private void restoreZkAudioEffects() {
+        final android.content.SharedPreferences prefs =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        if (prefs.getBoolean("zk_eq_enabled", false)) {
+            getZkEqualizer();
+        } else if (zkEqualizer != null && zkEqSession != getZkAudioSessionId()) {
+            releaseZkEqualizer();
+        }
     }
 
     private void releaseZkEqualizer() {
