@@ -2353,6 +2353,17 @@ public final class Player implements PlaybackListener, Listener {
         try {
             zkEqualizer = new android.media.audiofx.Equalizer(0, session);
             zkEqSession = session;
+            final android.content.SharedPreferences prefs =
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+            final short[] range = zkEqualizer.getBandLevelRange();
+            for (short band = 0; band < zkEqualizer.getNumberOfBands(); band++) {
+                final String key = "zk_eq_" + zkEqualizer.getCenterFreq(band);
+                if (prefs.contains(key)) {
+                    zkEqualizer.setBandLevel(band, (short) Math.max(range[0],
+                            Math.min(range[1], prefs.getInt(key, 0))));
+                }
+            }
+            zkEqualizer.setEnabled(prefs.getBoolean("zk_eq_enabled", false));
             return zkEqualizer;
         } catch (RuntimeException e) {
             releaseZkEqualizer();
