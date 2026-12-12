@@ -2334,6 +2334,10 @@ public final class Player implements PlaybackListener, Listener {
         return currentState;
     }
 
+    public int getZkAudioSessionId() {
+        return exoPlayerIsNull() ? 0 : simpleExoPlayer.getAudioSessionId();
+    }
+
     public boolean exoPlayerIsNull() {
         return simpleExoPlayer == null;
     }
