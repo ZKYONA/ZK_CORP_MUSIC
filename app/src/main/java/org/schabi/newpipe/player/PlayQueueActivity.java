@@ -163,7 +163,10 @@ public final class PlayQueueActivity extends AppCompatActivity
         });
         queueControlBinding.zkCover.setClipToOutline(true);
         queueControlBinding.zkCover.setElevation(reduced ? 0 : 8 * density);
-        queueControlBinding.zkCover.setPadding(0, 0, 0, 0);
+        final int rimWidth = Math.max(2, (int) (3 * density));
+        queueControlBinding.zkCover.setPadding(rimWidth, rimWidth, rimWidth, rimWidth);
+        queueControlBinding.zkCover.setForeground(
+                new org.schabi.newpipe.views.ZkArtworkFrame(mode, accent));
         queueControlBinding.zkCover.setScaleType(mode == 5
                 ? android.widget.ImageView.ScaleType.FIT_CENTER
                 : android.widget.ImageView.ScaleType.CENTER_CROP);
