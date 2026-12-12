@@ -68,6 +68,8 @@ public final class PlayQueueActivity extends AppCompatActivity
 
     private boolean seeking;
     private String zkLastTrack;
+    private int zkAppliedMode = -1;
+    private boolean zkAppliedReduced;
 
     /**
      * The calculated max width for {@code R.id.queue_total_duration}
@@ -120,6 +122,9 @@ public final class PlayQueueActivity extends AppCompatActivity
         final int accent = accents[mode];
         final int surface = surfaces[mode];
         final boolean reduced = prefs.getBoolean("zk_reduce_effects", false);
+        if (zkAppliedMode == mode && zkAppliedReduced == reduced) return;
+        zkAppliedMode = mode;
+        zkAppliedReduced = reduced;
         final android.content.res.ColorStateList tint =
                 android.content.res.ColorStateList.valueOf(accent);
         final android.graphics.drawable.GradientDrawable glass =
@@ -139,8 +144,22 @@ public final class PlayQueueActivity extends AppCompatActivity
         queueControlBinding.controlPlayPause.setImageTintList(tint);
         queueControlBinding.controlBackward.setImageTintList(tint);
         queueControlBinding.controlForward.setImageTintList(tint);
+        queueControlBinding.controlFastForward.setImageTintList(tint);
+        queueControlBinding.controlFastRewind.setImageTintList(tint);
+        queueControlBinding.metadata.animate().cancel();
+        queueControlBinding.metadata.setAlpha(1f);
+        if (!reduced) {
+            queueControlBinding.metadata.setAlpha(0.75f);
+            queueControlBinding.metadata.animate().alpha(1f).setDuration(220).start();
+        }
         queueControlBinding.toolbar.setBackgroundColor(surface);
         getWindow().setStatusBarColor(surface);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (queueControlBinding != null) applyZkPlayerTheme();
     }
 
     @Override
