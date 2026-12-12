@@ -208,6 +208,54 @@ public class MainActivity extends AppCompatActivity {
         }
 
         MigrationManager.showUserInfoIfPresent(this);
+        if (savedInstanceState == null && !DeviceUtils.isTv(this)) {
+            showSakuraIntro();
+        }
+    }
+
+    private void showSakuraIntro() {
+        if (sharedPreferences.getBoolean("zk_sakura_intro_seen", false)) {
+            return;
+        }
+        final ViewGroup root = findViewById(android.R.id.content);
+        final FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(0xff100b18);
+        overlay.setClickable(true);
+        final android.widget.ImageView art = new android.widget.ImageView(this);
+        art.setImageResource(R.drawable.zk_temple_intro);
+        art.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        overlay.addView(art, new FrameLayout.LayoutParams(-1, -1));
+        final android.widget.TextView title = new android.widget.TextView(this);
+        title.setText("ZK_CORP MUSIC\nBLACK SAKURA  桜");
+        title.setTextColor(0xffffd5e5);
+        title.setTextSize(28);
+        title.setGravity(android.view.Gravity.CENTER);
+        final FrameLayout.LayoutParams titleParams = new FrameLayout.LayoutParams(-1, -2,
+                android.view.Gravity.CENTER);
+        overlay.addView(title, titleParams);
+        final android.widget.Button skip = new android.widget.Button(this);
+        skip.setText("Omitir / Skip");
+        final FrameLayout.LayoutParams skipParams = new FrameLayout.LayoutParams(-2, -2,
+                android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        skipParams.bottomMargin = (int) (32 * getResources().getDisplayMetrics().density);
+        overlay.addView(skip, skipParams);
+        root.addView(overlay, new ViewGroup.LayoutParams(-1, -1));
+        final Runnable close = () -> {
+            if (overlay.getParent() == root) {
+                overlay.animate().cancel();
+                overlay.animate().alpha(0f).setDuration(250)
+                        .withEndAction(() -> root.removeView(overlay)).start();
+            }
+        };
+        skip.setOnClickListener(view -> close.run());
+        overlay.setOnClickListener(view -> close.run());
+        title.setAlpha(0f);
+        title.animate().alpha(1f).setDuration(700).start();
+        art.setScaleX(1.06f);
+        art.setScaleY(1.06f);
+        art.animate().scaleX(1f).scaleY(1f).setDuration(1800).start();
+        overlay.postDelayed(close, 2400);
+        sharedPreferences.edit().putBoolean("zk_sakura_intro_seen", true).apply();
     }
 
     @Override
