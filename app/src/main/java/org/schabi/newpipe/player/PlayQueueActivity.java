@@ -70,6 +70,19 @@ public final class PlayQueueActivity extends AppCompatActivity
     private String zkLastTrack;
     private int zkAppliedMode = -1;
     private boolean zkAppliedReduced;
+    private android.hardware.SensorManager zkSensors;
+    private final android.hardware.SensorEventListener zkTilt = new android.hardware.SensorEventListener() {
+        @Override public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) { }
+        @Override public void onSensorChanged(android.hardware.SensorEvent event) {
+            if (queueControlBinding == null || zkAppliedReduced || event.values.length < 2) return;
+            final View cover = queueControlBinding.zkCover;
+            final float x = Math.max(-6f, Math.min(6f, event.values[0]));
+            final float y = Math.max(-6f, Math.min(6f, event.values[1]));
+            cover.setRotationY(cover.getRotationY() * .85f + x * .15f);
+            cover.setRotationX(cover.getRotationX() * .85f - y * .15f);
+            cover.setTranslationX(x * .65f);
+        }
+    };
 
     /**
      * The calculated max width for {@code R.id.queue_total_duration}
@@ -233,6 +246,11 @@ public final class PlayQueueActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         if (queueControlBinding != null) applyZkPlayerTheme();
+        zkSensors = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        if (!zkAppliedReduced && zkSensors != null) {
+            final android.hardware.Sensor sensor = zkSensors.getDefaultSensor(android.hardware.Sensor.TYPE_GRAVITY);
+            if (sensor != null) zkSensors.registerListener(zkTilt, sensor, android.hardware.SensorManager.SENSOR_DELAY_UI);
+        }
     }
 
     @Override
@@ -428,6 +446,17 @@ public final class PlayQueueActivity extends AppCompatActivity
             android.widget.Toast.makeText(this, "Ecualizador del sistema no disponible",
                     android.widget.Toast.LENGTH_LONG).show();
         }
+    }
+
+    @Override
+    protected void onPause() {
+        if (zkSensors != null) zkSensors.unregisterListener(zkTilt);
+        if (queueControlBinding != null) {
+            queueControlBinding.zkCover.setRotationX(0f);
+            queueControlBinding.zkCover.setRotationY(0f);
+            queueControlBinding.zkCover.setTranslationX(0f);
+        }
+        super.onPause();
     }
 
     @Override
