@@ -351,19 +351,29 @@ public class MainActivity extends AppCompatActivity {
                 0xff74c8ff, 0xffffcf65, 0xffbd9aff};
         final int[] backgrounds = {0xff30203d, 0xff350e1b, 0xff10352d,
                 0xff122d49, 0xff39270e, 0xff29174b};
-        if (mode == 0) {
-            art.setImageResource(R.drawable.zk_temple_intro);
+        final String[] scenes = {"zk_sakura", "zk_antimagic", "zk_wind",
+                "zk_water", "zk_stellar", "zk_crystal"};
+        final int sceneId = getResources().getIdentifier(scenes[mode], "drawable", getPackageName());
+        if (sceneId != 0) {
+            art.setImageResource(sceneId);
         } else {
             art.setBackground(new org.schabi.newpipe.views.ZkSceneDrawable(
                     mode, backgrounds[mode], colors[mode]));
         }
         art.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         overlay.addView(art, new FrameLayout.LayoutParams(-1, -1));
+        final View veil = new View(this);
+        veil.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x22000000, 0x88080711, 0xcc080711}));
+        overlay.addView(veil, new FrameLayout.LayoutParams(-1, -1));
         final android.widget.TextView title = new android.widget.TextView(this);
         title.setText("ZK_CORP MUSIC\n" + new String[]{"BLACK SAKURA  桜",
                 "ANTIMAGIA", "VIENTO", "AGUA", "ESTELAR", "CRISTAL"}[mode]);
         title.setTextColor(colors[mode]);
         title.setTextSize(28);
+        title.setLetterSpacing(.12f);
+        title.setShadowLayer(12f, 0f, 0f, colors[mode]);
         title.setGravity(android.view.Gravity.CENTER);
         final FrameLayout.LayoutParams titleParams = new FrameLayout.LayoutParams(-1, -2,
                 android.view.Gravity.CENTER);
@@ -386,11 +396,16 @@ public class MainActivity extends AppCompatActivity {
         overlay.setOnClickListener(view -> close.run());
         title.setAlpha(0f);
         title.animate().alpha(1f).setDuration(700).start();
-        art.setScaleX(1.06f);
-        art.setScaleY(1.06f);
-        art.setRotation(mode == 4 || mode == 5 ? -5f : 0f);
-        art.animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(1800).start();
-        overlay.postDelayed(close, 2400);
+        final float[] zoom = {1.14f, 1.25f, 1.18f, 1.12f, 1.22f, 1.16f};
+        final float[] rotation = {0f, -4f, 3f, 0f, -5f, 5f};
+        art.setScaleX(zoom[mode]);
+        art.setScaleY(zoom[mode]);
+        art.setRotation(rotation[mode]);
+        art.setTranslationX(mode == 2 ? 24f : 0f);
+        art.setTranslationY(mode == 3 ? 24f : 0f);
+        art.animate().scaleX(1.04f).scaleY(1.04f).rotation(0f)
+                .translationX(0f).translationY(0f).setDuration(2200).start();
+        overlay.postDelayed(close, 2800);
         sharedPreferences.edit().putBoolean(seenKey, true).apply();
     }
 
