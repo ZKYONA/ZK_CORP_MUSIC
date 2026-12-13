@@ -80,11 +80,22 @@ jobs:
       - name: Verificar Gradle Wrapper
         uses: gradle/actions/wrapper-validation@v4
 
+      - name: Configurar cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Compilar ZK_CORP (APK de pruebas)
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --stacktrace --no-daemon -DskipFormatKtlint -x :app:runCheckstyle
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew :app:assembleDebug --stacktrace --no-daemon -DskipFormatKtlint -x :app:runCheckstyle 2>&1 | tee /tmp/zk-gradle.log; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests|Read timed out|Connection reset' /tmp/zk-gradle.log; then exit 1; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep "$((attempt * 60))"
+          done
 
       - name: Publicar APK para Samsung Galaxy A06
         uses: actions/upload-artifact@v4
