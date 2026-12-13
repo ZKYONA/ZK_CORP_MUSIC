@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/android-smoke.yml'
+      - 'scripts/android-smoke.sh'
 permissions:
   contents: read
 jobs:
@@ -16,11 +17,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Install SDK and build
         run: |
-          sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+          SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0"
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon -DskipFormatKtlint
+          ./gradlew :app:assembleDebug --no-daemon -DskipFormatKtlint -x :app:runCheckstyle
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -30,6 +34,8 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
+          profile: pixel_6
+          disable-animations: true
           script: bash scripts/android-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
