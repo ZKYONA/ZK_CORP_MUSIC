@@ -75,6 +75,11 @@ public final class PlayQueueActivity extends AppCompatActivity
     private int zkVisualSession;
     private boolean zkForeground;
     private boolean zkPlaying;
+    private long zkNextVisualAttempt;
+    private boolean zkVisualEnabled() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean("zk_visualizer_enabled", false);
+    }
 
     private void stopZkVisualizer() {
         if (zkVisualizer != null) {
@@ -86,7 +91,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     }
 
     private void refreshZkVisualizer() {
-        if (!zkForeground || !zkPlaying || zkAppliedReduced || player == null
+        if (!zkVisualEnabled() || !zkForeground || !zkPlaying || zkAppliedReduced || player == null
                 || androidx.core.content.ContextCompat.checkSelfPermission(this,
                 android.Manifest.permission.RECORD_AUDIO)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -96,7 +101,9 @@ public final class PlayQueueActivity extends AppCompatActivity
         final int session = player.getZkAudioSessionId();
         if (session <= 0) { stopZkVisualizer(); return; }
         if (zkVisualizer != null && zkVisualSession == session) return;
+        if (android.os.SystemClock.elapsedRealtime() < zkNextVisualAttempt) return;
         stopZkVisualizer();
+        zkNextVisualAttempt = android.os.SystemClock.elapsedRealtime() + 5000L;
         try {
             zkVisualizer = new android.media.audiofx.Visualizer(session);
             zkVisualizer.setCaptureSize(Math.min(1024, android.media.audiofx.Visualizer.getCaptureSizeRange()[1]));
@@ -325,6 +332,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         zkForeground = true;
+        zkNextVisualAttempt = 0;
         refreshZkVisualizer();
         if (queueControlBinding != null) applyZkPlayerTheme();
         zkSensors = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
@@ -338,7 +346,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     public boolean onCreateOptionsMenu(final Menu m) {
         this.menu = m;
         m.add(0, 0x5a4b0002, 100, "Ecualizador");
-        m.add(0, 0x5a4b0003, 101, "Visualizador de audio");
+        m.add(0, 0x5a4b0003, 101, "Visualizador de audio").setCheckable(true).setChecked(zkVisualEnabled());
         getMenuInflater().inflate(R.menu.menu_play_queue, m);
         getMenuInflater().inflate(R.menu.menu_play_queue_bg, m);
         buildAudioTrackMenu();
@@ -366,6 +374,12 @@ public final class PlayQueueActivity extends AppCompatActivity
     public boolean onOptionsItemSelected(final MenuItem item) {
         final int itemId = item.getItemId();
         if (itemId == 0x5a4b0003) {
+            final boolean enabled = !zkVisualEnabled();
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putBoolean("zk_visualizer_enabled", enabled).apply();
+            item.setChecked(enabled);
+            if (!enabled) { stopZkVisualizer(); return true; }
+            zkNextVisualAttempt = 0;
             if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 androidx.core.app.ActivityCompat.requestPermissions(this,
@@ -914,7 +928,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public void onProgressUpdate(final int currentProgress, final int duration,
                                  final int bufferPercent) {
-        if (zkPlaying && zkVisualizer == null) refreshZkVisualizer();
+        if (zkPlaying && zkVisualEnabled()) refreshZkVisualizer();
         // Set buffer progress
         queueControlBinding.seekBar.setSecondaryProgress((int) (queueControlBinding.seekBar.getMax()
                 * ((float) bufferPercent / 100)));
