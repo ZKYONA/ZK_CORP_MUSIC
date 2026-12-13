@@ -71,7 +71,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     private int zkAppliedMode = -1;
     private boolean zkAppliedReduced;
     private android.media.audiofx.Visualizer zkVisualizer;
-    private android.widget.ProgressBar zkAudioMeter;
+    private org.schabi.newpipe.views.ZkSpectrumView zkAudioMeter;
     private int zkVisualSession;
     private boolean zkForeground;
     private boolean zkPlaying;
@@ -99,21 +99,29 @@ public final class PlayQueueActivity extends AppCompatActivity
         stopZkVisualizer();
         try {
             zkVisualizer = new android.media.audiofx.Visualizer(session);
-            zkVisualizer.setCaptureSize(android.media.audiofx.Visualizer.getCaptureSizeRange()[0]);
+            zkVisualizer.setCaptureSize(Math.min(1024, android.media.audiofx.Visualizer.getCaptureSizeRange()[1]));
             zkVisualizer.setDataCaptureListener(new android.media.audiofx.Visualizer.OnDataCaptureListener() {
-                @Override public void onWaveFormDataCapture(android.media.audiofx.Visualizer v, byte[] data, int rate) {
-                    if (data == null || data.length == 0) return;
-                    double sum = 0;
-                    for (byte b : data) { int n = (b & 255) - 128; sum += n * n; }
-                    final int level = Math.min(100, (int) (Math.sqrt(sum / data.length) * 2));
+                @Override public void onWaveFormDataCapture(android.media.audiofx.Visualizer v, byte[] data, int rate) { }
+                @Override public void onFftDataCapture(android.media.audiofx.Visualizer v, byte[] data, int rate) {
+                    if (data == null || data.length < 4) return;
+                    final float[] levels = new float[32];
+                    final int bins = data.length / 2;
+                    for (int i = 0; i < levels.length; i++) {
+                        int lo = Math.max(1, (int) Math.pow(bins, i / 32.0));
+                        int hi = Math.min(bins, Math.max(lo + 1, (int) Math.pow(bins, (i + 1) / 32.0)));
+                        double peak = 0;
+                        for (int k = lo; k < hi; k++) {
+                            peak = Math.max(peak, Math.hypot(data[2*k], data[2*k+1]));
+                        }
+                        levels[i] = (float) Math.min(1, Math.log1p(peak) / Math.log(128));
+                    }
                     runOnUiThread(() -> {
                         if (zkVisualizer == v && zkForeground && zkAudioMeter != null) {
-                            zkAudioMeter.setProgress(level);
+                            zkAudioMeter.updateSpectrum(levels);
                         }
                     });
                 }
-                @Override public void onFftDataCapture(android.media.audiofx.Visualizer v, byte[] data, int rate) { }
-            }, android.media.audiofx.Visualizer.getMaxCaptureRate() / 4, true, false);
+            }, android.media.audiofx.Visualizer.getMaxCaptureRate() / 2, false, true);
             zkVisualizer.setEnabled(true);
             zkVisualSession = session;
             zkAudioMeter.setVisibility(View.VISIBLE);
@@ -161,12 +169,11 @@ public final class PlayQueueActivity extends AppCompatActivity
 
         queueControlBinding = ActivityPlayerQueueControlBinding.inflate(getLayoutInflater());
         setContentView(queueControlBinding.getRoot());
-        zkAudioMeter = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        zkAudioMeter.setMax(100);
+        zkAudioMeter = new org.schabi.newpipe.views.ZkSpectrumView(this);
         zkAudioMeter.setContentDescription("Nivel de audio");
         zkAudioMeter.setVisibility(View.GONE);
         ((android.widget.LinearLayout) queueControlBinding.metadata).addView(zkAudioMeter,
-                new android.widget.LinearLayout.LayoutParams(-1, (int) (8 * getResources().getDisplayMetrics().density)));
+                new android.widget.LinearLayout.LayoutParams(-1, (int) (36 * getResources().getDisplayMetrics().density)));
         applyZkPlayerTheme();
 
         setSupportActionBar(queueControlBinding.toolbar);
@@ -188,6 +195,7 @@ public final class PlayQueueActivity extends AppCompatActivity
         final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d,
                 0xff122d49, 0xff39270e, 0xff29174b};
         final int accent = accents[mode];
+        if (zkAudioMeter != null) zkAudioMeter.setAccent(accent);
         final int surface = surfaces[mode];
         final boolean reduced = prefs.getBoolean("zk_reduce_effects", false);
         if (zkAppliedMode == mode && zkAppliedReduced == reduced) return;
