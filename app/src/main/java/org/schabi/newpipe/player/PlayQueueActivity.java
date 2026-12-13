@@ -162,6 +162,22 @@ public final class PlayQueueActivity extends AppCompatActivity
                     new android.graphics.drawable.Drawable[]{art, veil});
         }
         queueControlBinding.metadata.setBackground(backdrop);
+        final android.graphics.drawable.GradientDrawable screenShade =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0xdd080711, 0xcc080711, 0xf5080711});
+        if (!reduced && artId != 0) {
+            queueControlBinding.getRoot().setBackground(
+                    new android.graphics.drawable.LayerDrawable(
+                            new android.graphics.drawable.Drawable[]{
+                                androidx.core.content.ContextCompat.getDrawable(this, artId),
+                                screenShade}));
+        } else {
+            queueControlBinding.getRoot().setBackgroundColor(0xff100d17);
+        }
+        queueControlBinding.playQueue.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        queueControlBinding.songName.setShadowLayer(3f, 0f, 1f, 0xff080711);
+        queueControlBinding.artistName.setShadowLayer(2f, 0f, 1f, 0xff080711);
         final float density = getResources().getDisplayMetrics().density;
         final int available = getResources().getConfiguration().screenHeightDp;
         final int[] coverHeights = {180, 145, 155, 170, 185, 160};
