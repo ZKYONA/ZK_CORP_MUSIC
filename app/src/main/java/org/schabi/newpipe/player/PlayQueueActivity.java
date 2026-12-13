@@ -133,8 +133,22 @@ public final class PlayQueueActivity extends AppCompatActivity
                         new int[]{surface, 0xff17121f, surface});
         glass.setCornerRadius(18 * getResources().getDisplayMetrics().density);
         glass.setStroke(1, accent);
-        queueControlBinding.metadata.setBackground(reduced ? glass
-                : new org.schabi.newpipe.views.ZkMagicDrawable(mode, surface, accent));
+        final String[] artNames = {"zk_sakura", "zk_antimagic", "zk_wind",
+                "zk_water", "zk_stellar", "zk_crystal"};
+        final int artId = getResources().getIdentifier(artNames[mode], "drawable", getPackageName());
+        android.graphics.drawable.Drawable backdrop = glass;
+        if (!reduced) {
+            final android.graphics.drawable.Drawable art = artId == 0
+                    ? new org.schabi.newpipe.views.ZkSceneDrawable(mode, surface, accent)
+                    : androidx.core.content.ContextCompat.getDrawable(this, artId);
+            final android.graphics.drawable.GradientDrawable veil =
+                    new android.graphics.drawable.GradientDrawable(
+                            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                            new int[]{0x55080711, 0x99080711, 0xee080711});
+            backdrop = new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{art, veil});
+        }
+        queueControlBinding.metadata.setBackground(backdrop);
         final float density = getResources().getDisplayMetrics().density;
         final int available = getResources().getConfiguration().screenHeightDp;
         final int[] coverHeights = {180, 145, 155, 170, 185, 160};
