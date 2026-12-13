@@ -35,6 +35,33 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "feat: importar NewPipe y personalizar ZK_CORP"
           git push origin HEAD:main
 
+      - name: Incorporar seis ilustraciones originales
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://drive.google.com/uc?export=download&id=1ou5flo-yO8WOF2qmBoB9nVzZHmHgb-4a' -o /tmp/zk-art.zip
+          echo '3d708c8b72adf2f7651c6c4c63e3ed4797d2f3a1194da52034a9bfd4c55957c2  /tmp/zk-art.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          dest = Path('app/src/main/res/drawable-nodpi')
+          dest.mkdir(parents=True, exist_ok=True)
+          names = ['zk_sakura','zk_antimagic','zk_wind','zk_water','zk_stellar','zk_crystal']
+          with zipfile.ZipFile('/tmp/zk-art.zip') as z:
+              for name in names:
+                  matches = [x for x in z.namelist() if Path(x).name == name + '.webp']
+                  if len(matches) != 1:
+                      raise RuntimeError(f'Missing or duplicate artwork: {name}; entries: {z.namelist()}')
+                  data = z.read(matches[0])
+                  assert data[:4] == b'RIFF' and data[8:12] == b'WEBP'
+                  (dest / (name + '.webp')).write_bytes(data)
+          PY
+          git add app/src/main/res/drawable-nodpi/zk_*.webp
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Integrate verified original anime artwork"
+            git push origin HEAD:main
+          fi
+
       - name: Configurar Java 21
         uses: actions/setup-java@v4
         with:
