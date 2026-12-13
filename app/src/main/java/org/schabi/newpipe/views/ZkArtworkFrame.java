@@ -3,6 +3,8 @@ package org.schabi.newpipe.views;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.SweepGradient;
@@ -14,7 +16,7 @@ public final class ZkArtworkFrame extends Drawable {
     private final int accent;
 
     public ZkArtworkFrame(final int mode, final int accent) {
-        this.mode = mode;
+        this.mode = Math.max(0, Math.min(5, mode));
         this.accent = accent;
     }
 
@@ -36,13 +38,28 @@ public final class ZkArtworkFrame extends Drawable {
         } else {
             canvas.drawOval(bounds, paint);
         }
+        paint.setShader(new LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom,
+                new int[]{0xccffffff, 0x00ffffff, 0x00ffffff, 0x88ffffff},
+                new float[]{0f, .28f, .72f, 1f}, Shader.TileMode.CLAMP));
+        paint.setStrokeWidth(stroke * .65f);
+        final RectF inner = new RectF(bounds);
+        inner.inset(stroke * 1.4f, stroke * 1.4f);
+        if (mode == 1 || mode == 5) {
+            canvas.drawRoundRect(inner, inner.width() * .08f, inner.width() * .08f, paint);
+        } else {
+            canvas.drawOval(inner, paint);
+        }
         paint.setShader(null);
         paint.setStrokeWidth(stroke * .45f);
         paint.setColor(accent);
         if (mode != 1 && mode != 5) {
             bounds.inset(stroke * 1.5f, stroke * 1.5f);
-            canvas.drawArc(bounds, 205, 85, false, paint);
-            canvas.drawArc(bounds, 25, 85, false, paint);
+            final int[] segments = {5, 4, 3, 2, 8, 6};
+            final int count = segments[mode];
+            final float interval = 360f / count;
+            for (int i = 0; i < count; i++) {
+                canvas.drawArc(bounds, i * interval + 12f, interval * .48f, false, paint);
+            }
         }
     }
 
