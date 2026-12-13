@@ -70,6 +70,55 @@ public final class PlayQueueActivity extends AppCompatActivity
     private String zkLastTrack;
     private int zkAppliedMode = -1;
     private boolean zkAppliedReduced;
+    private android.media.audiofx.Visualizer zkVisualizer;
+    private android.widget.ProgressBar zkAudioMeter;
+    private int zkVisualSession;
+    private boolean zkForeground;
+    private boolean zkPlaying;
+
+    private void stopZkVisualizer() {
+        if (zkVisualizer != null) {
+            try { zkVisualizer.release(); } catch (RuntimeException ignored) { }
+            zkVisualizer = null;
+        }
+        zkVisualSession = 0;
+        if (zkAudioMeter != null) zkAudioMeter.setVisibility(View.GONE);
+    }
+
+    private void refreshZkVisualizer() {
+        if (!zkForeground || !zkPlaying || zkAppliedReduced || player == null
+                || androidx.core.content.ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.RECORD_AUDIO)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            stopZkVisualizer();
+            return;
+        }
+        final int session = player.getZkAudioSessionId();
+        if (session <= 0) { stopZkVisualizer(); return; }
+        if (zkVisualizer != null && zkVisualSession == session) return;
+        stopZkVisualizer();
+        try {
+            zkVisualizer = new android.media.audiofx.Visualizer(session);
+            zkVisualizer.setCaptureSize(android.media.audiofx.Visualizer.getCaptureSizeRange()[0]);
+            zkVisualizer.setDataCaptureListener(new android.media.audiofx.Visualizer.OnDataCaptureListener() {
+                @Override public void onWaveFormDataCapture(android.media.audiofx.Visualizer v, byte[] data, int rate) {
+                    if (data == null || data.length == 0) return;
+                    double sum = 0;
+                    for (byte b : data) { int n = (b & 255) - 128; sum += n * n; }
+                    final int level = Math.min(100, (int) (Math.sqrt(sum / data.length) * 2));
+                    runOnUiThread(() -> {
+                        if (zkVisualizer == v && zkForeground && zkAudioMeter != null) {
+                            zkAudioMeter.setProgress(level);
+                        }
+                    });
+                }
+                @Override public void onFftDataCapture(android.media.audiofx.Visualizer v, byte[] data, int rate) { }
+            }, android.media.audiofx.Visualizer.getMaxCaptureRate() / 4, true, false);
+            zkVisualizer.setEnabled(true);
+            zkVisualSession = session;
+            zkAudioMeter.setVisibility(View.VISIBLE);
+        } catch (RuntimeException e) { stopZkVisualizer(); }
+    }
     private android.hardware.SensorManager zkSensors;
     private final android.hardware.SensorEventListener zkTilt = new android.hardware.SensorEventListener() {
         @Override public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) { }
@@ -112,6 +161,12 @@ public final class PlayQueueActivity extends AppCompatActivity
 
         queueControlBinding = ActivityPlayerQueueControlBinding.inflate(getLayoutInflater());
         setContentView(queueControlBinding.getRoot());
+        zkAudioMeter = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        zkAudioMeter.setMax(100);
+        zkAudioMeter.setContentDescription("Nivel de audio");
+        zkAudioMeter.setVisibility(View.GONE);
+        ((android.widget.LinearLayout) queueControlBinding.metadata).addView(zkAudioMeter,
+                new android.widget.LinearLayout.LayoutParams(-1, (int) (8 * getResources().getDisplayMetrics().density)));
         applyZkPlayerTheme();
 
         setSupportActionBar(queueControlBinding.toolbar);
@@ -261,6 +316,8 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
+        zkForeground = true;
+        refreshZkVisualizer();
         if (queueControlBinding != null) applyZkPlayerTheme();
         zkSensors = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
         if (!zkAppliedReduced && zkSensors != null) {
@@ -273,6 +330,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     public boolean onCreateOptionsMenu(final Menu m) {
         this.menu = m;
         m.add(0, 0x5a4b0002, 100, "Ecualizador");
+        m.add(0, 0x5a4b0003, 101, "Visualizador de audio");
         getMenuInflater().inflate(R.menu.menu_play_queue, m);
         getMenuInflater().inflate(R.menu.menu_play_queue_bg, m);
         buildAudioTrackMenu();
@@ -299,6 +357,14 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
         final int itemId = item.getItemId();
+        if (itemId == 0x5a4b0003) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                androidx.core.app.ActivityCompat.requestPermissions(this,
+                        new String[]{android.Manifest.permission.RECORD_AUDIO}, 902);
+            } else { refreshZkVisualizer(); }
+            return true;
+        }
         if (itemId == 0x5a4b0002) {
             openZkEqualizer();
             return true;
@@ -472,6 +538,8 @@ public final class PlayQueueActivity extends AppCompatActivity
             queueControlBinding.zkCover.setRotationY(0f);
             queueControlBinding.zkCover.setTranslationX(0f);
         }
+        zkForeground = false;
+        stopZkVisualizer();
         super.onPause();
     }
 
@@ -827,6 +895,8 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public void onPlaybackUpdate(final int state, final int repeatMode, final boolean shuffled,
                                  final PlaybackParameters parameters) {
+        zkPlaying = state == Player.STATE_PLAYING;
+        refreshZkVisualizer();
         onStateChanged(state);
         onPlayModeChanged(repeatMode, shuffled);
         onPlaybackParameterChanged(parameters);
@@ -836,6 +906,7 @@ public final class PlayQueueActivity extends AppCompatActivity
     @Override
     public void onProgressUpdate(final int currentProgress, final int duration,
                                  final int bufferPercent) {
+        if (zkPlaying && zkVisualizer == null) refreshZkVisualizer();
         // Set buffer progress
         queueControlBinding.seekBar.setSecondaryProgress((int) (queueControlBinding.seekBar.getMax()
                 * ((float) bufferPercent / 100)));
