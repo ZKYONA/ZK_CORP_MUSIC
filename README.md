@@ -4,7 +4,6 @@
 
 Una experiencia musical personalizable con estética anime, paisajes japoneses, ambientes mágicos y una interfaz inspirada en el cristal líquido.
 
-[![Licencia GPLv3](https://img.shields.io/badge/Licencia-GPLv3-blue)](LICENSE) [![Android](https://img.shields.io/badge/Plataforma-Android-green)](https://github.com/ZKYONA/ZK_CORP_MUSIC/actions)
 
 ## Funciones
 
