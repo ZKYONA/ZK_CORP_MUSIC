@@ -53,9 +53,3 @@ El módulo Android principal es `app`. El identificador base de aplicación es `
 ## Estado del proyecto
 
 Beta en desarrollo. Las prioridades son completar el rediseño visual, verificar la reproducción, optimizar el rendimiento y validar la aplicación en dispositivos reales.
-
-## Licencia y créditos
-
-Proyecto derivado de [NewPipe](https://github.com/TeamNewPipe/NewPipe), desarrollado por sus respectivos autores y colaboradores. ZK_CORP MUSIC incorpora modificaciones propias y no es una versión oficial ni está afiliado al proyecto original.
-
-Distribuido bajo GPL-3.0-or-later. Se conservan los avisos de autoría y licencia del código original. Consulta [LICENSE](LICENSE).
