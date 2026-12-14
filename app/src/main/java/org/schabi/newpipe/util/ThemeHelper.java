@@ -82,12 +82,7 @@ public final class ThemeHelper {
      * @return whether the light theme is selected
      */
     public static boolean isLightThemeSelected(final Context context) {
-        final String selectedThemeKey = getSelectedThemeKey(context);
-        final Resources res = context.getResources();
-
-        return selectedThemeKey.equals(res.getString(R.string.light_theme_key))
-                || (selectedThemeKey.equals(res.getString(R.string.auto_device_theme_key))
-                && !isDeviceDarkThemeEnabled(context));
+        return false;
     }
 
     /**
@@ -261,10 +256,7 @@ public final class ThemeHelper {
     }
 
     private static String getSelectedThemeKey(final Context context) {
-        final String themeKey = context.getString(R.string.theme_key);
-        final String defaultTheme = context.getString(R.string.default_theme_value);
-        return PreferenceManager.getDefaultSharedPreferences(context)
-                .getString(themeKey, defaultTheme);
+        return context.getString(R.string.black_theme_key);
     }
 
     private static String getSelectedNightThemeKey(final Context context) {

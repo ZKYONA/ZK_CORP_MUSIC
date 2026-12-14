@@ -4,45 +4,47 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-
-    <TextView
-        android:id="@+id/zk_sakura_header"
+    <HorizontalScrollView
+        android:id="@+id/zk_sections_scroll"
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:background="@drawable/zk_sakura_header"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:text="ZK MUSIC  •  桜"
-        android:textColor="#FAF5FF"
-        android:textSize="24sp"
-        android:fontFamily="sans-serif-medium" />
+        android:scrollbars="none"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/zk_sections_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/zk_sections_scroll"
+        android:layout_above="@id/main_tab_layout"
+        android:layout_marginHorizontal="6dp"
+        android:layout_marginBottom="4dp" />
 
     <org.schabi.newpipe.views.ScrollableTabLayout
         android:id="@+id/main_tab_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_marginHorizontal="10dp"
-        android:layout_marginBottom="8dp"
-        android:paddingVertical="5dp"
-        android:background="?attr/colorPrimary"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="14dp"
+        android:paddingVertical="6dp"
+        android:background="@drawable/zk_glass_card_bg"
+        android:elevation="12dp"
         app:tabRippleColor="@color/white"
         app:tabIconTint="@color/white"
-        app:tabIndicatorColor="#F28BAE"
-        app:tabSelectedTextColor="#F28BAE"
+        app:tabIndicatorHeight="0dp"
+        app:tabSelectedTextColor="#FA243C"
         app:tabGravity="fill"
         app:tabMinWidth="60dp" />
-
-    <androidx.viewpager.widget.ViewPager
-        android:id="@+id/pager"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_above="@id/main_tab_layout"
-        android:layout_below="@id/zk_sakura_header"
-        android:layout_marginHorizontal="8dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp" />
 
 </RelativeLayout>

@@ -42,6 +42,9 @@ import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.local.playlist.LocalPlaylistFragment;
 import org.schabi.newpipe.settings.tabs.Tab;
 import org.schabi.newpipe.settings.tabs.TabsManager;
+import org.schabi.newpipe.ui.theme.ZkCinematicBackdropView;
+import org.schabi.newpipe.ui.theme.ZkMainLayoutController;
+import org.schabi.newpipe.ui.theme.ZkThemeEngine;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.ThemeHelper;
@@ -111,6 +114,44 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
         setupTabs();
         updateTabLayoutPosition();
+        setupZkAppleMusicSections();
+    }
+
+    private void setupZkAppleMusicSections() {
+        final android.widget.LinearLayout row = binding.zkSectionsRow;
+        if (row == null) {
+            return;
+        }
+        row.removeAllViews();
+        final String[][] sections = {
+                {"🔥 Recomendado", "musica recomendada 2026"},
+                {"🎧 Lo último", "lo ultimo en musica"},
+                {"🏆 Billboard", "Billboard Hot 100"},
+                {"✨ Lanzamientos", "nuevos lanzamientos musica"},
+                {"🇨🇱 Top Chile", "top 50 chile musica"},
+                {"🌍 Top Global", "top 50 global musica"},
+                {"📱 Shorts", "music shorts"}
+        };
+        final float d = getResources().getDisplayMetrics().density;
+        for (final String[] sec : sections) {
+            final android.widget.TextView pill = new android.widget.TextView(requireContext());
+            pill.setText(sec[0]);
+            pill.setTextColor(0xFFFFFFFF);
+            pill.setTextSize(13f);
+            pill.setPadding((int) (14 * d), (int) (8 * d), (int) (14 * d), (int) (8 * d));
+            pill.setBackgroundResource(org.schabi.newpipe.R.drawable.zk_glass_card_bg);
+            final android.widget.LinearLayout.LayoutParams lp =
+                    new android.widget.LinearLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd((int) (8 * d));
+            pill.setLayoutParams(lp);
+            pill.setOnClickListener(v -> NavigationHelper.openSearchFragment(
+                    requireActivity().getSupportFragmentManager(),
+                    org.schabi.newpipe.util.ServiceHelper.getSelectedServiceId(requireContext()),
+                    sec[1]));
+            row.addView(pill);
+        }
     }
 
     @Override
@@ -124,7 +165,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             setupTabs();
         }
 
-        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, false);
+        final boolean newMainTabsPosition = true;
         if (mainTabsPositionBottom != newMainTabsPosition) {
             mainTabsPositionBottom = newMainTabsPosition;
             updateTabLayoutPosition();
@@ -299,6 +340,9 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         @NonNull
         @Override
         public Fragment getItem(final int position) {
+            if (position == 0) {
+                return new org.schabi.newpipe.ui.theme.ZkAppleMusicHomeFragment();
+            }
             final Tab tab = internalTabsList.get(position);
 
             final Fragment fragment;

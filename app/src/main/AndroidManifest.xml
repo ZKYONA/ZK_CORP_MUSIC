@@ -34,7 +34,7 @@
         android:name=".App"
         android:allowBackup="true"
         android:banner="@mipmap/newpipe_tv_banner"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/zk_app_icon"
         android:label="@string/app_name"
         android:logo="@mipmap/ic_launcher"
         android:resizeableActivity="true"

@@ -146,6 +146,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         Localization.migrateAppLanguageSettingIfNecessary(getApplicationContext());
+        androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                androidx.core.os.LocaleListCompat.forLanguageTags("es"));
         ThemeHelper.setDayNightMode(this);
         ThemeHelper.setTheme(this, ServiceHelper.getSelectedServiceId(this));
 
@@ -290,37 +292,8 @@ public class MainActivity extends AppCompatActivity {
         final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d, 0xff122d49, 0xff39270e, 0xff29174b};
         final int accent = accents[selected];
         final int surface = surfaces[selected];
-        toolbarLayoutBinding.toolbar.setBackground(zkGradient(surface, accent, 0f));
-        getWindow().setStatusBarColor(surface);
-        final android.widget.TextView header = findViewById(R.id.zk_sakura_header);
-        if (header != null) {
-            header.setText(new String[]{"BLACK SAKURA  桜\nTu mundo musical", "ANTIMAGIA\nRompe los límites",
-                    "VIENTO\nFluye con tu música", "AGUA\nSumérgete en el sonido",
-                    "ESTELAR\nExplora tu universo", "CRISTAL\nSonido en otra dimensión"}[selected]);
-            header.setTextColor(0xfffaf5ff);
-            header.setTextSize(selected == 0 ? 22 : 24);
-            header.setShadowLayer(5f, 0f, 2f, 0xff100818);
-            header.setPadding((int) (20 * getResources().getDisplayMetrics().density), 0,
-                    (int) (20 * getResources().getDisplayMetrics().density), 0);
-            final boolean reduced = sharedPreferences.getBoolean("zk_reduce_effects", false);
-            header.setBackground(reduced ? zkGradient(surface, accent, 12f)
-                    : zkSceneArt(selected, surface, accent));
-            header.animate().cancel();
-            header.setAlpha(1f);
-            if (!reduced) {
-                header.setAlpha(0.65f);
-                header.animate().alpha(1f).setDuration(280).start();
-            }
-            final int[] heights = {156, 128, 144, 150, 160, 138};
-            final ViewGroup.LayoutParams params = header.getLayoutParams();
-            params.height = (int) (heights[selected]
-                    * getResources().getDisplayMetrics().density);
-            header.setLayoutParams(params);
-            header.setGravity(selected == 1 || selected == 4
-                    ? android.view.Gravity.CENTER : android.view.Gravity.CENTER_VERTICAL);
-            header.setElevation(4 * getResources().getDisplayMetrics().density);
-            header.setOnClickListener(v -> showZkThemePicker());
-        }
+        toolbarLayoutBinding.toolbar.setBackgroundColor(0xCC09070B);
+        getWindow().setStatusBarColor(0xFF09070B);
         final com.google.android.material.tabs.TabLayout tabs =
                 findViewById(R.id.main_tab_layout);
         if (tabs != null) {
@@ -442,7 +415,33 @@ public class MainActivity extends AppCompatActivity {
 
         toggle = new ActionBarDrawerToggle(this, mainBinding.getRoot(),
                 toolbarLayoutBinding.toolbar, R.string.drawer_open, R.string.drawer_close);
+        toggle.setDrawerIndicatorEnabled(false);
         toggle.syncState();
+        mainBinding.getRoot().setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        final View micBtn = toolbarLayoutBinding.toolbar.findViewById(R.id.zk_toolbar_mic_btn);
+        if (micBtn != null) {
+            micBtn.setOnClickListener(v -> {
+                try {
+                    final Intent voiceIntent = new Intent(
+                            android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    voiceIntent.putExtra(
+                            android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    voiceIntent.putExtra(
+                            android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-CL");
+                    startActivity(voiceIntent);
+                } catch (final Exception ignored) {
+                    NavigationHelper.openSearchFragment(
+                            getSupportFragmentManager(),
+                            ServiceHelper.getSelectedServiceId(this), "");
+                }
+            });
+        }
+        final View settingsBtn = toolbarLayoutBinding.toolbar.findViewById(R.id.zk_toolbar_settings_btn);
+        if (settingsBtn != null) {
+            settingsBtn.setOnClickListener(v -> new org.schabi.newpipe.ui.theme.ZkSettingsDialog(
+                    this, findViewById(R.id.zk_cinematic_backdrop)).show());
+        }
         mainBinding.getRoot().addDrawerListener(toggle);
         mainBinding.getRoot().addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
             private int lastService;
@@ -509,10 +508,6 @@ public class MainActivity extends AppCompatActivity {
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_options_about_group, ITEM_ID_SETTINGS, ORDER, R.string.settings)
                 .setIcon(R.drawable.ic_settings);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_DONATION, ORDER,
-                        R.string.donation_title)
-                .setIcon(R.drawable.volunteer_activism_ic);
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_options_about_group, ITEM_ID_ABOUT, ORDER, R.string.tab_about)
                 .setIcon(R.drawable.ic_info_outline);
@@ -598,7 +593,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupDrawerHeader() {
-        drawerHeaderBinding.drawerHeaderActionButton.setOnClickListener(view -> toggleServices());
+        drawerHeaderBinding.drawerHeaderActionButton.setVisibility(View.GONE);
+        drawerHeaderBinding.drawerHeaderServiceView.setText("ZK_CORP Server");
 
         // If the current app name is bigger than the default "NewPipe" (7 chars),
         // let the text view grow a little more as well.
@@ -725,9 +721,9 @@ public class MainActivity extends AppCompatActivity {
             final int selectedServiceId = ServiceHelper.getSelectedServiceId(this);
             final String selectedServiceName = NewPipe.getService(selectedServiceId)
                     .getServiceInfo().getName();
-            drawerHeaderBinding.drawerHeaderServiceView.setText(selectedServiceName);
-            drawerHeaderBinding.drawerHeaderServiceIcon.setImageResource(ServiceHelper
-                    .getIcon(selectedServiceId));
+            drawerHeaderBinding.drawerHeaderServiceView.setText("ZK_CORP Server");
+            drawerHeaderBinding.drawerHeaderServiceIcon.setImageResource(
+                    R.drawable.ic_zk_clover_logo);
 
             drawerHeaderBinding.drawerHeaderServiceView.post(() -> drawerHeaderBinding
                     .drawerHeaderServiceView.setSelected(true));

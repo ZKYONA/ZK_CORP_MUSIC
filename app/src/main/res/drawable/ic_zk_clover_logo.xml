@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Outer antique gold grimoire ring -->
+    <path
+        android:pathData="M24,4 A20,20 0 1,1 23.99,4 Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#D49B35"
+        android:fillColor="#1A0B10" />
+    <!-- Crimson inner aura -->
+    <path
+        android:pathData="M24,9 A15,15 0 1,1 23.99,9 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#D91E36"
+        android:fillColor="#00000000" />
+    <!-- 5-Leaf Black Clover emblem -->
+    <path
+        android:fillColor="#D49B35"
+        android:pathData="M24,13 C26.5,13 28,15.5 26.5,18 C29.5,17 32,19 31,22 C30,24.5 27,25 25,23.5 C26.5,26.5 25,29.5 22.5,29.5 C20,29.5 18.5,26.5 20,23.5 C18,25 15,24.5 14,22 C13,19 15.5,17 18.5,18 C17,15.5 18.5,13 21,13 C22,13 23,13.8 24,13 Z" />
+    <!-- Play / ZK core accent -->
+    <path
+        android:fillColor="#D91E36"
+        android:pathData="M22,19 L28,22.5 L22,26 Z" />
+</vector>

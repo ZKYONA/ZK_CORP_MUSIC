@@ -681,6 +681,7 @@ public final class Player implements PlaybackListener, Listener {
             simpleExoPlayer.removeListener(this);
             simpleExoPlayer.stop();
             releaseZkEqualizer();
+            ZkAudioBooster.release();
             simpleExoPlayer.release();
         }
         if (isProgressLoopRunning()) {

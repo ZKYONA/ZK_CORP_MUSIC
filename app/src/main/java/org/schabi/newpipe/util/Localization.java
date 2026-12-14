@@ -108,7 +108,10 @@ public final class Localization {
                 .getString(context.getString(R.string.content_country_key),
                         context.getString(R.string.default_localization_key));
         if (contentCountry.equals(context.getString(R.string.default_localization_key))) {
-            return new ContentCountry(Locale.getDefault().getCountry());
+            final String sysCountry = Locale.getDefault().getCountry();
+            final String targetCountry = (sysCountry == null || sysCountry.isEmpty()
+                    || "US".equalsIgnoreCase(sysCountry)) ? "CL" : sysCountry;
+            return new ContentCountry(targetCountry);
         }
         return new ContentCountry(contentCountry);
     }
