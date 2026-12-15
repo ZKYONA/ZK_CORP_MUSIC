@@ -127,7 +127,7 @@ fun ChannelNotificationSettingsScreenContent(
 private fun ChannelNotificationSettingsScreenPreview() {
     ChannelNotificationSettingsScreenContent(
         channels = listOf(
-            ChannelNotification(id = 1, serviceId = 0, url = "", name = "NewPipe", enabled = true),
+            ChannelNotification(id = 1, serviceId = 0, url = "", name = "ZK_CORP MUSIC", enabled = true),
             ChannelNotification(id = 2, serviceId = 0, url = "", name = "Kurzgesagt", enabled = false)
         )
     )

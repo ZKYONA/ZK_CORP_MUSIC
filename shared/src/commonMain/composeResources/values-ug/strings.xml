@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">قايتىش</string>
-    <string name="title_activity_about">NewPipe ھەققىدە:</string>
+    <string name="title_activity_about">ZK_CORP MUSIC ھەققىدە:</string>
     <string name="title_licenses">ئۈچىنچى تەرەپ ئىجازەتنامىلىرى</string>
     <string name="license">%2$ s نىڭ ئاستىدىكى %1$ s تەرىپىدىن</string>
     <string name="tab_about">ھەققىدە ۋە كۆپ سورىلىدىغان سوئاللار</string>

@@ -222,9 +222,9 @@
     <string name="peertube_instance_add_exists">ఉదాహరణ ఇప్పటికే ఉంది</string>
     <string name="users">వినియోగదారులు</string>
     <string name="events">ఈవెంట్స్</string>
-    <string name="app_update_notification_channel_description">కొత్త NewPipe వెర్షన్ కోసం నోటిఫికేషన్‌లు</string>
+    <string name="app_update_notification_channel_description">కొత్త ZK_CORP MUSIC వెర్షన్ కోసం నోటిఫికేషన్‌లు</string>
     <string name="show_age_restricted_content_summary">కంటెంట్‌కి వయస్సు పరిమితి (18+ వంటివి) ఉన్నందున పిల్లలకు అనుచితమైన కంటెంట్‌ను చూపండి</string>
-    <string name="restricted_video_no_stream">ఈ వీడియో వయో పరిమితి విధించబడింది. \nవయో-నియంత్రిత వీడియోలతో కూడిన కొత్త YouTube విధానాల కారణంగా, NewPipe దాని వీడియో స్ట్రీమ్‌లలో దేనినీ యాక్సెస్ చేయదు మరియు దానిని ప్లే చేయడం సాధ్యం కాదు.</string>
+    <string name="restricted_video_no_stream">ఈ వీడియో వయో పరిమితి విధించబడింది. \nవయో-నియంత్రిత వీడియోలతో కూడిన కొత్త YouTube విధానాల కారణంగా, ZK_CORP MUSIC దాని వీడియో స్ట్రీమ్‌లలో దేనినీ యాక్సెస్ చేయదు మరియు దానిని ప్లే చేయడం సాధ్యం కాదు.</string>
     <string name="restricted_video">ఈ వీడియోకు వయో పరిమితి ఉంది. \n \nమీరు దీన్ని చూడాలనుకుంటే సెట్టింగ్‌లలో \"%1$s\"ని ఆన్ చేయండి.</string>
     <string name="tracks">ట్రాక్స్</string>
     <string name="songs">పాటలు</string>
@@ -237,7 +237,7 @@
     <string name="hash_channel_name">వీడియో హాష్ నోటిఫికేషన్</string>
     <string name="hash_channel_description">వీడియో హ్యాషింగ్ పురోగతి కోసం నోటిఫికేషన్‌లు</string>
     <string name="playlists">ప్లేజాబితాలు</string>
-    <string name="notification_channel_description">NewPipe ప్లేయర్‌ నోటిఫికేషన్‌లు</string>
+    <string name="notification_channel_description">ZK_CORP MUSIC ప్లేయర్‌ నోటిఫికేషన్‌లు</string>
     <string name="duration_live">ప్రత్యక్ష (ప్రసారం)</string>
     <string name="show_age_restricted_content_title">వయో పరిమితి ఉన్న కంటెంట్‌ని చూపండి</string>
     <string name="youtube_restricted_mode_enabled_title">YouTube యొక్క \"పరిమితం చేయబడిన మోడ్\"ని ఆన్ చేయండి</string>
@@ -285,7 +285,7 @@
     <string name="more_than_100_videos">100+ వీడియోలు</string>
     <string name="infinite_videos">∞ వీడియోలు</string>
     <string name="comments_are_disabled">వ్యాఖ్యలు నిలిపివేయబడ్డాయి</string>
-    <string name="clear_cookie_summary">మీరు reCAPTCHAని పరిష్కరించినప్పుడు NewPipe స్టోర్ చేసే కుక్కీలను క్లియర్ చేయండి</string>
+    <string name="clear_cookie_summary">మీరు reCAPTCHAని పరిష్కరించినప్పుడు ZK_CORP MUSIC స్టోర్ చేసే కుక్కీలను క్లియర్ చేయండి</string>
     <string name="delete_playback_states_alert">అన్ని ప్లేబ్యాక్ స్థానాలను తొలగించాలా?</string>
     <string name="watch_history_deleted">వీక్షణ చరిత్ర తొలగించబడింది</string>
     <string name="search_history_deleted">శోధన చరిత్ర తొలగించబడింది</string>
@@ -328,7 +328,7 @@
     <string name="import_data_summary">మీ ప్రస్తుత చరిత్ర, సభ్యత్వాలు, ప్లేజాబితాలు మరియు (ఐచ్ఛికంగా) సెట్టింగ్‌లను భర్తీ చేస్తుంది</string>
     <string name="import_data_title">డాటాబేసుని దిగుమతిచేయుము</string>
     <string name="clear_cookie_title">reCAPTCHA కుక్కీలను క్లియర్ చేయండి</string>
-    <string name="error_report_notification_title">NewPipe లోపాన్ని ఎదుర్కొంది, నివేదించడానికి నొక్కండి</string>
+    <string name="error_report_notification_title">ZK_CORP MUSIC లోపాన్ని ఎదుర్కొంది, నివేదించడానికి నొక్కండి</string>
     <string name="error_report_notification_toast">లోపం సంభవించింది, నోటిఫికేషన్ చూడండి</string>
     <string name="dismiss">రద్దుచేయుము</string>
     <string name="rename">పేరు మార్చండి</string>
@@ -432,8 +432,8 @@
     <string name="minimize_on_exit_none_description">ఏమిలేదు</string>
     <string name="disable_media_tunneling_summary">మీరు బ్లాక్ స్క్రీన్ లేదా చలనచిత్రం ప్లేబ్యాక్‌లో అంతరాయాన్ని అనుభవిస్తే మీడియా టన్నెలింగ్‌ను నిలిపివేయండి</string>
     <string name="show_error_snackbar">లోపం స్నాక్‌బార్‌ని చూపండి</string>
-    <string name="app_update_unavailable_toast">మీరు NewPipe యొక్క తాజా సంస్కరణను అమలు చేస్తున్నారు</string>
-    <string name="app_update_available_notification_title">NewPipe నవీకరణ అందుబాటులో ఉంది!</string>
+    <string name="app_update_unavailable_toast">మీరు ZK_CORP MUSIC యొక్క తాజా సంస్కరణను అమలు చేస్తున్నారు</string>
+    <string name="app_update_available_notification_title">ZK_CORP MUSIC నవీకరణ అందుబాటులో ఉంది!</string>
     <string name="missions_header_finished">పూర్తయింది</string>
     <string name="missions_header_pending">వేలాడుతున్న</string>
     <string name="show_original_time_ago_summary">సర్వీస్‌ల నుండి ఒరిజినల్ టెక్స్ట్‌లు స్ట్రీమ్ ఐటెమ్‌లలో కనిపిస్తాయి</string>

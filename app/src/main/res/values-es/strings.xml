@@ -368,7 +368,7 @@
     <string name="settings_category_updates_title">Actualizaciones</string>
     <string name="events">Eventos</string>
     <string name="app_update_notification_channel_name">Notificación de actualización de la aplicación</string>
-    <string name="app_update_notification_channel_description">Notificaciones de nuevas versiones de NewPipe</string>
+    <string name="app_update_notification_channel_description">Notificaciones de nuevas versiones de ZK_CORP MUSIC</string>
     <string name="download_to_sdcard_error_title">Almacenamiento externo no disponible</string>
     <string name="download_to_sdcard_error_message">No es posible descargar a una tarjeta SD externa. ¿Restablecer la ubicación de la carpeta de descarga?</string>
     <string name="saved_tabs_invalid_json">No se pudo leer las pestañas guardadas, se usarán las pestañas predefinidas</string>
@@ -381,7 +381,7 @@
     <string name="updates_setting_description">Mostrar una notificación para solicitar actualizar la aplicación al haber una nueva versión disponible</string>
     <string name="list_view_mode">Modo de vista de lista</string>
     <string name="auto">Automático</string>
-    <string name="app_update_available_notification_title">¡Actualización de NewPipe disponible!</string>
+    <string name="app_update_available_notification_title">¡Actualización de ZK_CORP MUSIC disponible!</string>
     <string name="show_comments_title">Mostrar comentarios</string>
     <string name="show_comments_summary">Deshabilitar para ocultar comentarios</string>
     <string name="autoplay_title">Reproducción automática</string>
@@ -559,7 +559,7 @@
     <string name="youtube_music_premium_content">Este vídeo solo está disponible para los miembros de YouTube Music Premium, por lo que no puede ser transmitido ni descargado por ZK_CORP MUSIC.</string>
     <string name="private_content">Este contenido es privado, por lo que no puede ser transmitido ni descargado por ZK_CORP MUSIC.</string>
     <string name="georestricted_content">Este contenido no está disponible en tu país.</string>
-    <string name="restricted_video_no_stream">Este vídeo tiene restricción de edad. \nDebido a las nuevas políticas de YouTube con vídeos con restricción de edad, NewPipe no puede acceder a ninguna de sus transmisiones de vídeo, y por lo tanto, no puede reproducirlo.</string>
+    <string name="restricted_video_no_stream">Este vídeo tiene restricción de edad. \nDebido a las nuevas políticas de YouTube con vídeos con restricción de edad, ZK_CORP MUSIC no puede acceder a ninguna de sus transmisiones de vídeo, y por lo tanto, no puede reproducirlo.</string>
     <string name="radio">Radio</string>
     <string name="download_has_started">La descarga ha comenzado</string>
     <string name="recaptcha_solve">Solucionar</string>
@@ -680,7 +680,7 @@
     <string name="sort">Ordenar</string>
     <string name="fast_mode">Modo rápido</string>
     <string name="import_subscriptions_hint">Importa o exporta las suscripciones desde el menú con los tres puntos</string>
-    <string name="app_update_unavailable_toast">Está ejecutando la última versión de NewPipe</string>
+    <string name="app_update_unavailable_toast">Está ejecutando la última versión de ZK_CORP MUSIC</string>
     <string name="app_update_available_notification_text">Pulsa para descargar %s</string>
     <string name="night_theme_available">Esta opción sólo está disponible si %s está seleccionado para el tema</string>
     <string name="unset_playlist_thumbnail">Desactivar las miniaturas permanente</string>
@@ -787,7 +787,7 @@
     <string name="reset_all_settings">Restablecer todos los ajustes descartará todos sus ajustes preferidos y reiniciará la aplicación. \n \n¿Estás seguro que quieres continuar?</string>
     <string name="yes">Sí</string>
     <string name="no">No</string>
-    <string name="auto_update_check_description">NewPipe puede buscar automáticamente nuevas versiones de vez en cuando y notificarle cuando estén disponibles. \n¿Quieres habilitar esto?</string>
+    <string name="auto_update_check_description">ZK_CORP MUSIC puede buscar automáticamente nuevas versiones de vez en cuando y notificarle cuando estén disponibles. \n¿Quieres habilitar esto?</string>
     <string name="import_settings_vulnerable_format">Los ajustes de la exportación que se importa utiliza un formato vulnerable que quedó obsoleto desde NewPipe 0.27.0. Asegúrese de que la exportación que se está importando provenga de una fuente confiable y prefiera usar solo exportaciones obtenidas de NewPipe 0.27.0 o posterior en el futuro. La compatibilidad con la importación de configuraciones en este formato vulnerable pronto se eliminará por completo y, luego, las versiones antiguas de NewPipe ya no podrán importar configuraciones de exportaciones desde las nuevas versiones.</string>
     <string name="audio_track_type_secondary">secundaria</string>
     <string name="share_playlist_as_youtube_temporary_playlist">Compartir como lista de reproducción temporal de YouTube</string>
@@ -801,7 +801,7 @@
     <string name="migration_info_6_7_title">Página Top 50 de SoundCloud eliminada</string>
     <string name="migration_info_6_7_message">SoundCloud ha descontinuado las listas originales del Top 50. La pestaña correspondiente se ha eliminado de la página principal.</string>
     <string name="migration_info_7_8_title">YouTube tendencias combinadas eliminado</string>
-    <string name="migration_info_7_8_message">YouTube ha descontinuado la página de tendencias combinadas a partir del 21 de julio de 2025. NewPipe reemplazó la página de tendencias predeterminada con tendencias en directo.\n\nTambién puedes seleccionar diferentes páginas de tendencias en \"Ajustes &gt; Contenido &gt; Contenido de la página principal\".</string>
+    <string name="migration_info_7_8_message">YouTube ha descontinuado la página de tendencias combinadas a partir del 21 de julio de 2025. ZK_CORP MUSIC reemplazó la página de tendencias predeterminada con tendencias en directo.\n\nTambién puedes seleccionar diferentes páginas de tendencias en \"Ajustes &gt; Contenido &gt; Contenido de la página principal\".</string>
     <string name="trending_gaming">Tendencias videojuegos</string>
     <string name="trending_podcasts">Tendencias pódcasts</string>
     <string name="trending_movies">Tendencias películas y programas</string>
@@ -843,8 +843,8 @@
     <string name="import_subscriptions_summary">Importar las suscripciones desde un archivo .json</string>
     <string name="export_subscriptions_summary">Exportar tus suscripciones a un archivo . json</string>
     <string name="import_from_previous_export">Importar desde la exportación anterior</string>
-    <string name="api23_requirement_dialog_title">NewPipe dejará de soportar Android 5</string>
-    <string name="api23_requirement_dialog_message">Desafortunadamente, NewPipe depende de algunas bibliotecas que dejaron de soportar Android 5.0 y 5.1. La próxima versión de NewPipe sólo funcionará en dispositivos con Android 6 o superior, tristemente. Lea más en el artículo de nuestro blog.</string>
+    <string name="api23_requirement_dialog_title">ZK_CORP MUSIC dejará de soportar Android 5</string>
+    <string name="api23_requirement_dialog_message">Desafortunadamente, ZK_CORP MUSIC depende de algunas bibliotecas que dejaron de soportar Android 5.0 y 5.1. La próxima versión de ZK_CORP MUSIC sólo funcionará en dispositivos con Android 6 o superior, tristemente. Lea más en el artículo de nuestro blog.</string>
     <string name="api23_requirement_dialog_blogpost">Artículo</string>
     <string name="channel_tab_podcasts">Podcasts</string>
     <string name="channel_tab_courses">Cursos</string>

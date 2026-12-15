@@ -26,7 +26,7 @@
     <string name="show_age_restricted_content_summary">Прикажи содржини што можеби не се соодветни за деца бидејќи имаат возрасно ограничување (на пр. 18+)</string>
     <string name="clear_cookie_title">Избриши ги колачињата од reCAPTCHA</string>
     <string name="recaptcha_cookies_cleared">Колачињата од reCAPTCHA се избришани</string>
-    <string name="clear_cookie_summary">Избриши ги колачињата што NewPipe ги зачувува кога решавате reCAPTCHA</string>
+    <string name="clear_cookie_summary">Избриши ги колачињата што ZK_CORP MUSIC ги зачувува кога решавате reCAPTCHA</string>
     <string name="show_memory_leaks">Прикажи протекување меморија</string>
     <string name="crash_the_app">Сруши ја апликацијата</string>
     <string name="disable_media_tunneling_title">Оневозможи тунелирање на медиуми</string>
@@ -67,7 +67,7 @@
     <string name="channel_tab_podcasts">Подкасти</string>
     <string name="channel_tab_courses">Курсеви</string>
     <string name="navigate_back">Назад</string>
-    <string name="title_activity_about">За NewPipe</string>
+    <string name="title_activity_about">За ZK_CORP MUSIC</string>
     <string name="title_licenses">Лиценци од трети страни</string>
     <string name="license">Од %1$s под %2$s</string>
     <string name="tab_about">За апликацијата и ЧПП</string>

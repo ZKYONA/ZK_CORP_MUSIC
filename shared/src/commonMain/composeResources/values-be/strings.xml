@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Назад</string>
-    <string name="title_activity_about">Пра NewPipe</string>
+    <string name="title_activity_about">Пра ZK_CORP MUSIC</string>
     <string name="tab_licenses">Ліцэнзіі</string>
     <string name="title_licenses">Староннія ліцэнзіі</string>
     <string name="license">Ад %1$s, ліцэнзія %2$s</string>
@@ -207,7 +207,7 @@
     <string name="delete_search_history_alert">Выдаліць усю гісторыю пошуку?</string>
     <string name="search_history_deleted">Гісторыя пошуку выдалена</string>
     <string name="clear_cookie_title">Ачысціць файлы cookie з reCAPTCHA</string>
-    <string name="clear_cookie_summary">Ачысціць файлы cookie, якія NewPipe захоўвае пры рашэнні reCAPTCHA</string>
+    <string name="clear_cookie_summary">Ачысціць файлы cookie, якія ZK_CORP MUSIC захоўвае пры рашэнні reCAPTCHA</string>
     <string name="recaptcha_cookies_cleared">Файлы cookie з reCAPTCHA ачышчаны</string>
     <string name="leakcanary">LeakCanary</string>
     <string name="minimize_on_exit_summary">Дзеянне пры пераключэнні з асноўнага відэаплэера на іншую праграму — %1$s</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Voltar</string>
-    <string name="title_activity_about">Sobre o NewPipe</string>
+    <string name="title_activity_about">Sobre o ZK_CORP MUSIC</string>
     <string name="title_licenses">Licenças de terceiros</string>
     <string name="license">Por %1$s sob %2$s</string>
     <string name="tab_about">Sobre &amp; Perguntas Frequentes</string>
@@ -227,7 +227,7 @@
     <string name="downloads_storage_use_saf_summary">O 'Storage Access Framework' permite transferências para um cartão SD externo</string>
     <string name="clear_cookie_title">Limpar cookies reCAPTCHA</string>
     <string name="show_channel_tabs_summary">Os separadores a mostrar na página Canal</string>
-    <string name="clear_cookie_summary">Limpar os cookies que o NewPipe guarda quando resolve um reCAPTCHA</string>
+    <string name="clear_cookie_summary">Limpar os cookies que o ZK_CORP MUSIC guarda quando resolve um reCAPTCHA</string>
     <string name="enable_playback_state_lists_summary">Mostrar indicadores de posição de reprodução nas listas</string>
     <string name="notifications_disabled">As notificações estão desativadas</string>
     <string name="show_next_and_similar_title">Mostrar vídeos 'Seguinte' e 'Semelhantes'</string>

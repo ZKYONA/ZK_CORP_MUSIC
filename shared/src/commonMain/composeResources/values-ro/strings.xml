@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Înapoi</string>
-    <string name="title_activity_about">Despre NewPipe</string>
+    <string name="title_activity_about">Despre ZK_CORP MUSIC</string>
     <string name="title_licenses">Licențe terță-parte</string>
     <string name="license">De %1$s sub %2$s</string>
     <string name="tab_about">Despre și întrebări frecvente</string>
@@ -209,7 +209,7 @@
     <string name="delete_search_history_alert">Ștergeți întregul istoric de căutare?</string>
     <string name="search_history_deleted">Istoricul căutărilor a fost șters</string>
     <string name="clear_cookie_title">Curăță cookie-urile reCAPTCHA</string>
-    <string name="clear_cookie_summary">Curăță cookie-urile pe care NewPipe le stochează când rezolvați un reCAPTCHA</string>
+    <string name="clear_cookie_summary">Curăță cookie-urile pe care ZK_CORP MUSIC le stochează când rezolvați un reCAPTCHA</string>
     <string name="recaptcha_cookies_cleared">Cookie-urile reCAPTCHA au fost curățate</string>
     <string name="enable_leak_canary_summary">Monitorizarea scurgerilor de memorie poate determina aplicația să nu mai răspundă când se descarcă memoria dinamică</string>
     <string name="enable_disposed_exceptions_summary">Forțează raportarea excepțiilor Rx care nu pot fi livrate, în afara ciclului de viață al fragmentului sau al activității, după eliminarea acestora</string>
