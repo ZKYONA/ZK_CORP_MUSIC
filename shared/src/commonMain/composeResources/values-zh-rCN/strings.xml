@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">返回</string>
-    <string name="title_activity_about">关于 NewPipe</string>
+    <string name="title_activity_about">关于 ZK_CORP MUSIC</string>
     <string name="title_licenses">第三方许可</string>
     <string name="tab_about">关于和常见问题</string>
     <string name="tab_licenses">许可证</string>
@@ -216,7 +216,7 @@
     <string name="delete_search_history_alert">删除所有搜索历史？</string>
     <string name="search_history_deleted">已删除搜索历史</string>
     <string name="clear_cookie_title">清除 reCAPTCHA cookies</string>
-    <string name="clear_cookie_summary">清除 NewPipe 在你解决 reCAPTCHA 时存储的 cookies</string>
+    <string name="clear_cookie_summary">清除 ZK_CORP MUSIC 在你解决 reCAPTCHA 时存储的 cookies</string>
     <string name="recaptcha_cookies_cleared">已清除 reCAPTCHA cookies</string>
     <string name="image_quality_title">图像质量</string>
     <string name="channel_tab_videos">视频</string>

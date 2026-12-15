@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Назад</string>
-    <string name="title_activity_about">Про NewPipe</string>
+    <string name="title_activity_about">Про ZK_CORP MUSIC</string>
     <string name="title_licenses">Ліцензії третіх сторін</string>
     <string name="tab_about">Про нас і ЧаПи</string>
     <string name="tab_licenses">Ліцензії</string>
@@ -215,7 +215,7 @@
     <string name="delete_search_history_alert">Видалити всю історію пошуку?</string>
     <string name="search_history_deleted">Історію пошуку видалено</string>
     <string name="clear_cookie_title">Очистити файли cookie reCAPTCHA</string>
-    <string name="clear_cookie_summary">Очищає файли cookie, які NewPipe зберігає, коли ви розв’язуєте reCAPTCHA</string>
+    <string name="clear_cookie_summary">Очищає файли cookie, які ZK_CORP MUSIC зберігає, коли ви розв’язуєте reCAPTCHA</string>
     <string name="recaptcha_cookies_cleared">Файли cookie reCAPTCHA очищено</string>
     <string name="always_use_exoplayer_set_output_surface_workaround_summary">Цей обхідний спосіб звільняє та повторно створює відеокодеки, коли змінюється поверхня відтворення, замість того щоб безпосередньо встановлювати нову поверхню для кодека. На деяких пристроях із такою проблемою цей механізм уже використовується в ExoPlayer. Налаштування діє лише на Android 6 і новіших версіях.\n\nУвімкнення цього параметра може запобігти помилкам відтворення під час перемикання поточного відеопрогравача або переходу в повноекранний режим.</string>
     <string name="downloads_storage_ask_summary">Вам буде запропоновано вибрати місце для збереження кожного завантаження.\nУвімкніть системний вибір теки (SAF), якщо хочете завантажувати файли на зовнішню SD-карту.</string>

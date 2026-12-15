@@ -107,10 +107,10 @@
     <string name="always">Sentiasa</string>
     <string name="just_once">Hanya sekali</string>
     <string name="file">Fail</string>
-    <string name="notification_channel_name">Pemberitahuan NewPipe</string>
-    <string name="notification_channel_description">Pemberitahuan untuk pemain latar belakang dan pemain popup NewPipe</string>
+    <string name="notification_channel_name">Pemberitahuan ZK_CORP MUSIC</string>
+    <string name="notification_channel_description">Pemberitahuan untuk pemain latar belakang dan pemain popup ZK_CORP MUSIC</string>
     <string name="app_update_notification_channel_name">Pemberitahuan Kemas Kini App</string>
-    <string name="app_update_notification_channel_description">Pemberitahuan untuk versi NewPipe baru</string>
+    <string name="app_update_notification_channel_description">Pemberitahuan untuk versi ZK_CORP MUSIC baru</string>
     <string name="unknown_content">[Tidak diketahui]</string>
     <string name="switch_to_background">Beralih ke Latar Belakang</string>
     <string name="switch_to_popup">Beralih ke Popup</string>
@@ -191,7 +191,7 @@
     <string name="msg_name">Nama fail</string>
     <string name="msg_threads">Thread</string>
     <string name="msg_error">Ralat</string>
-    <string name="msg_running">NewPipe sedang memuat turun</string>
+    <string name="msg_running">ZK_CORP MUSIC sedang memuat turun</string>
     <string name="msg_running_detail">Ketuk untuk butiran</string>
     <string name="msg_wait">Sila tunggu…</string>
     <string name="msg_copied">Disalin ke papan klip</string>
@@ -206,7 +206,7 @@
     <string name="settings_file_replacement_character_title">Karakter pengganti</string>
     <string name="charset_letters_and_digits">Huruf dan angka</string>
     <string name="charset_most_special_characters">Karakter yang paling istimewa</string>
-    <string name="title_activity_about">Tentang NewPipe</string>
+    <string name="title_activity_about">Tentang ZK_CORP MUSIC</string>
     <string name="title_licenses">Lesen Pihak Ketiga</string>
     <string name="copyright" formatted="true">© %1$s oleh %2$s di bawah %3$s</string>
     <string name="tab_about">Tentang</string>
@@ -322,7 +322,7 @@
     <string name="list">Senarai</string>
     <string name="grid">Grid</string>
     <string name="auto">Auto</string>
-    <string name="app_update_available_notification_title">Kemas kini NewPipe Tersedia!</string>
+    <string name="app_update_available_notification_title">Kemas kini ZK_CORP MUSIC Tersedia!</string>
     <string name="missions_header_finished">Selesai</string>
     <string name="paused">dijeda</string>
     <string name="queued">telah beratur</string>

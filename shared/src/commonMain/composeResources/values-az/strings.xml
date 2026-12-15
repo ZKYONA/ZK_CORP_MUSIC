@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Geri</string>
-    <string name="title_activity_about">NewPipe Haqqında</string>
+    <string name="title_activity_about">ZK_CORP MUSIC Haqqında</string>
     <string name="title_licenses">Üçüncü tərəf Lisenziyaları</string>
     <string name="license">%1$s tərəfindən %2$s altında</string>
     <string name="tab_about">Haqqında &amp; FAQ</string>
@@ -217,7 +217,7 @@
     <string name="delete_search_history_alert">Bütün axtarış tarixçəsi silinsin?</string>
     <string name="search_history_deleted">Axtarış tarixçəsi silindi</string>
     <string name="clear_cookie_title">reCAPTCHA bazalarını təmizlə</string>
-    <string name="clear_cookie_summary">reCAPTCHA həll edərkən NewPipe saxladığı bazaları sil</string>
+    <string name="clear_cookie_summary">reCAPTCHA həll edərkən ZK_CORP MUSIC saxladığı bazaları sil</string>
     <string name="recaptcha_cookies_cleared">reCAPTCHA bazaları təmizləndi</string>
     <string name="app_language_title">Tətbiq dili</string>
     <string name="systems_language">Sistem standartı</string>

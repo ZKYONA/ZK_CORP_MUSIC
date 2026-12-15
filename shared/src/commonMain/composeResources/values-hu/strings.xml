@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Vissza</string>
-    <string name="title_activity_about">A NewPipe névjegye</string>
+    <string name="title_activity_about">A ZK_CORP MUSIC névjegye</string>
     <string name="title_licenses">Harmadik féltől származó licencek</string>
     <string name="license">Szerző: %1$s · Licenc: %2$s</string>
     <string name="tab_about">Névjegy és GYIK</string>
@@ -217,7 +217,7 @@
     <string name="delete_search_history_alert">Törli a teljes keresési előzményt?</string>
     <string name="search_history_deleted">Keresési előzmények törölve</string>
     <string name="clear_cookie_title">reCAPTCHA-sütik törlése</string>
-    <string name="clear_cookie_summary">A reCAPTCHA megoldásakor a NewPipe által tárolt sütik törlése</string>
+    <string name="clear_cookie_summary">A reCAPTCHA megoldásakor a ZK_CORP MUSIC által tárolt sütik törlése</string>
     <string name="recaptcha_cookies_cleared">reCAPTCHA-sütik törölve</string>
     <string name="app_language_title">Alkalmazás nyelve</string>
     <string name="systems_language">Rendszer alapértelmezett</string>

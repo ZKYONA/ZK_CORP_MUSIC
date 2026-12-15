@@ -596,9 +596,8 @@ public class MainActivity extends AppCompatActivity {
         drawerHeaderBinding.drawerHeaderActionButton.setVisibility(View.GONE);
         drawerHeaderBinding.drawerHeaderServiceView.setText("ZK_CORP Server");
 
-        // If the current app name is bigger than the default "NewPipe" (7 chars),
-        // let the text view grow a little more as well.
-        if (getString(R.string.app_name).length() > "NewPipe".length()) {
+        // Let longer app names use the available width in the drawer header.
+        if (getString(R.string.app_name).length() > 7) {
             final ViewGroup.LayoutParams layoutParams =
                     drawerHeaderBinding.drawerHeaderNewpipeTitle.getLayoutParams();
             layoutParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;

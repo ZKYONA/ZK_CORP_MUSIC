@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Wstecz</string>
-    <string name="title_activity_about">O NewPipe</string>
+    <string name="title_activity_about">O ZK_CORP MUSIC</string>
     <string name="title_licenses">Licencje innych firm</string>
     <string name="tab_about">O aplikacji i FAQ</string>
     <string name="tab_licenses">Licencje</string>
@@ -219,7 +219,7 @@
     <string name="delete_search_history_alert">Usunąć całą historię wyszukiwania?</string>
     <string name="search_history_deleted">Usunięto historię wyszukiwania</string>
     <string name="clear_cookie_title">Wyczyść ciasteczka reCAPTCHA</string>
-    <string name="clear_cookie_summary">Usuwa ciasteczka, które NewPipe przechowuje po rozwiązaniu reCAPTCHA</string>
+    <string name="clear_cookie_summary">Usuwa ciasteczka, które ZK_CORP MUSIC przechowuje po rozwiązaniu reCAPTCHA</string>
     <string name="recaptcha_cookies_cleared">Ciasteczka reCAPTCHA zostały wyczyszczone</string>
     <string name="app_language_title">Język aplikacji</string>
     <string name="systems_language">Domyślny systemowy</string>

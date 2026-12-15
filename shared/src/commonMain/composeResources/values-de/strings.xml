@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Zurück</string>
-    <string name="title_activity_about">Über NewPipe</string>
+    <string name="title_activity_about">Über ZK_CORP MUSIC</string>
     <string name="tab_about">Über &amp; FAQ</string>
     <string name="tab_licenses">Lizenzen</string>
     <string name="donation_title">Spenden</string>
@@ -213,7 +213,7 @@
     <string name="clear_playback_states_summary">Löscht alle Wiedergabepositionen</string>
     <string name="delete_view_history_alert">Gesamten Wiedergabeverlauf löschen?</string>
     <string name="delete_playback_states_alert">Alle Wiedergabepositionen löschen?</string>
-    <string name="clear_cookie_summary">Lösche Cookies, die NewPipe speichert, wenn du ein reCAPTCHA löst</string>
+    <string name="clear_cookie_summary">Lösche Cookies, die ZK_CORP MUSIC speichert, wenn du ein reCAPTCHA löst</string>
     <string name="watch_history_states_deleted">Wiedergabepositionen gelöscht</string>
     <string name="clear_search_history_title">Suchverlauf löschen</string>
     <string name="search_history_deleted">Suchverlauf gelöscht</string>

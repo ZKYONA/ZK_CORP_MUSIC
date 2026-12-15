@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">뒤로</string>
-    <string name="title_activity_about">NewPipe 정보</string>
+    <string name="title_activity_about">ZK_CORP MUSIC 정보</string>
     <string name="title_licenses">서드파티 라이선스</string>
     <string name="tab_about">정보 및 FAQ</string>
     <string name="tab_licenses">라이선스</string>
@@ -188,7 +188,7 @@
     <string name="delete_search_history_alert">전체 검색 기록을 삭제하시겠습니까?</string>
     <string name="search_history_deleted">검색 기록 삭제함</string>
     <string name="clear_cookie_title">reCAPTCHA 쿠키 지우기</string>
-    <string name="clear_cookie_summary">reCAPTCHA를 해결할 때 NewPipe에서 저장하는 쿠키 지우기</string>
+    <string name="clear_cookie_summary">reCAPTCHA를 해결할 때 ZK_CORP MUSIC에서 저장하는 쿠키 지우기</string>
     <string name="recaptcha_cookies_cleared">reCAPTCHA 쿠키 지움</string>
     <string name="app_language_title">앱 언어</string>
     <string name="systems_language">시스템 기본값</string>
