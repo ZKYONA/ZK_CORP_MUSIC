@@ -13,7 +13,7 @@ object ZkAudioBooster {
     private var enhancer: LoudnessEnhancer? = null
     private var bassBoost: BassBoost? = null
     private var lastSessionId: Int = -1
-    var currentVolumePercent: Int = 135
+    var currentVolumePercent: Int = 100
         private set
 
     @JvmStatic

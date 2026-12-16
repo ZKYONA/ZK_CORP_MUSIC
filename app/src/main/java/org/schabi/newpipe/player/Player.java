@@ -2357,6 +2357,7 @@ public final class Player implements PlaybackListener, Listener {
     @Override
     public void onAudioSessionIdChanged(final int audioSessionId) {
         restoreZkAudioEffects();
+        ZkAudioBooster.applyBoost(audioSessionId, ZkAudioBooster.INSTANCE.getCurrentVolumePercent());
     }
 
     private void restoreZkAudioEffects() {

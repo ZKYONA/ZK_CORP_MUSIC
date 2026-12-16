@@ -122,6 +122,9 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         if (row == null) {
             return;
         }
+        // The home screen already provides these destinations as full-size cards.
+        // Hide the duplicate strip so the title and content have a clear hierarchy.
+        binding.zkSectionsScroll.setVisibility(android.view.View.GONE);
         row.removeAllViews();
         final String[][] sections = {
                 {"🔥 Recomendado", "musica recomendada 2026"},
