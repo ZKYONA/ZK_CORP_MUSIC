@@ -278,6 +278,9 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabParams.addRule(bottom ? ALIGN_PARENT_BOTTOM : ALIGN_PARENT_TOP);
         pagerParams.removeRule(bottom ? BELOW : ABOVE);
         pagerParams.addRule(bottom ? ABOVE : BELOW, R.id.main_tab_layout);
+        if (bottom) {
+            pagerParams.addRule(BELOW, R.id.zk_sections_scroll);
+        }
         tabLayout.setSelectedTabIndicatorGravity(
                 bottom ? INDICATOR_GRAVITY_TOP : INDICATOR_GRAVITY_BOTTOM);
 

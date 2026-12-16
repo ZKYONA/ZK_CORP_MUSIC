@@ -198,6 +198,8 @@ public final class Player implements PlaybackListener, Listener {
     @Nullable
     private PlayQueueItem currentItem;
     @Nullable
+    private PlayQueueItem sourceErrorRetryItem;
+    @Nullable
     private MediaItemTag currentMetadata;
     @Nullable
     private Bitmap currentThumbnail;
@@ -1584,9 +1586,20 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_PARSING_MANIFEST_MALFORMED:
             case ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
             case ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED:
-                // Source errors, signal on playQueue and move on:
+                // Retry a stream that fails after it has started. Never skip to another
+                // song in the middle of playback without the listener choosing it.
                 if (!exoPlayerIsNull() && playQueue != null) {
-                    playQueue.error();
+                    if (simpleExoPlayer.getCurrentPosition() > 0) {
+                        if (sourceErrorRetryItem != currentItem) {
+                            sourceErrorRetryItem = currentItem;
+                            setRecovery();
+                            reloadPlayQueueManager();
+                        } else {
+                            onPlaybackShutdown();
+                        }
+                    } else {
+                        playQueue.error();
+                    }
                 }
                 break;
             case ERROR_CODE_TIMEOUT:
