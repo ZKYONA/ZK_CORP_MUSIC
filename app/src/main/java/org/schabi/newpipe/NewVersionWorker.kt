@@ -177,6 +177,9 @@ class NewVersionWorker(
          */
         @JvmStatic
         fun enqueueNewVersionCheckingWork(context: Context, isManual: Boolean) {
+            // This fork has its own releases. Upstream update metadata must never be
+            // presented as an update for ZK_CORP MUSIC.
+            if (context.packageName.startsWith("com.zkcorp.tube")) return
             val workRequest = OneTimeWorkRequestBuilder<NewVersionWorker>()
                 .setInputData(workDataOf(IS_MANUAL to isManual))
                 .build()

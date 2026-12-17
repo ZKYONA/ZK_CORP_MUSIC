@@ -151,7 +151,7 @@ class ZkAppleMusicPlayerDialog(
         timeRow.addView(timeTotalView)
         root.addView(timeRow)
 
-        // Transport Controls (Prev, Play/Pause, Next)
+        // Transport controls with a visible shuffle state.
         val controlsRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -187,9 +187,30 @@ class ZkAppleMusicPlayerDialog(
             setPadding(40, 20, 40, 20)
             setOnClickListener { getPlayer()?.playNext() }
         }
+        val shuffleBtn = TextView(context).apply {
+            text = "🔀"
+            textSize = 25f
+            setPadding(24, 20, 24, 20)
+            contentDescription = "Activar reproducción aleatoria"
+            fun refresh() {
+                val enabled = getPlayer()?.exoPlayer?.shuffleModeEnabled == true
+                setTextColor(if (enabled) Color.parseColor("#FA243C") else Color.WHITE)
+                contentDescription = if (enabled) {
+                    "Desactivar reproducción aleatoria"
+                } else {
+                    "Activar reproducción aleatoria"
+                }
+            }
+            setOnClickListener {
+                getPlayer()?.toggleShuffleModeEnabled()
+                refresh()
+            }
+            refresh()
+        }
         controlsRow.addView(prevBtn)
         controlsRow.addView(playPauseBtn)
         controlsRow.addView(nextBtn)
+        controlsRow.addView(shuffleBtn)
         root.addView(controlsRow)
 
         // Volume Boost Slider (100% - 200%)

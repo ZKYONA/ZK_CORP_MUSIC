@@ -23,7 +23,8 @@ public class MainSettingsFragment extends BasePreferenceFragment {
         setHasOptionsMenu(true); // Otherwise onCreateOptionsMenu is not called
 
         // Check if the app is updatable
-        if (!ReleaseVersionUtil.INSTANCE.isReleaseApk()) {
+        if (requireContext().getPackageName().startsWith("com.zkcorp.tube")
+                || !ReleaseVersionUtil.INSTANCE.isReleaseApk()) {
             getPreferenceScreen().removePreference(
                     requirePreference(R.string.update_pref_screen_key));
 
