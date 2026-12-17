@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -102,10 +103,10 @@ class ZkAppleMusicHomeFragment : Fragment() {
             root,
             "Lo más escuchado en Chile 🇨🇱",
             listOf(
-                Triple("Top 50 Chile", "Éxitos actuales", "top 50 chile musica"),
-                Triple("Urbano Chileno", "Lo más sonado", "musica urbana chile 2026"),
-                Triple("Cumbia & Fiesta", "Mix Chile", "cumbia chilena mix"),
-                Triple("Rock Latino", "Clásicos y nuevos", "rock latino exitos")
+                CoverCard("Top 50 Chile", "Explorar música chilena", "top 50 chile musica", R.drawable.zk_sakura),
+                CoverCard("Urbano Chileno", "Explorar urbano", "musica urbana chile 2026", R.drawable.zk_antimagic),
+                CoverCard("Cumbia & Fiesta", "Explorar cumbia", "cumbia chilena mix", R.drawable.zk_water),
+                CoverCard("Rock Latino", "Explorar rock", "rock latino exitos", R.drawable.zk_wind)
             )
         )
 
@@ -114,10 +115,10 @@ class ZkAppleMusicHomeFragment : Fragment() {
             root,
             "Billboard & Últimos Lanzamientos ✨",
             listOf(
-                Triple("Billboard Hot 100", "Ranking mundial", "Billboard Hot 100"),
-                Triple("Nuevos Lanzamientos", "Estrenos de hoy", "nuevos lanzamientos musica 2026"),
-                Triple("Top Global 50", "Tendencias", "top 50 global musica"),
-                Triple("Lo último escuchado", "Para ti", "lo ultimo en musica")
+                CoverCard("Billboard Hot 100", "Explorar éxitos", "Billboard Hot 100", R.drawable.zk_stellar),
+                CoverCard("Nuevos Lanzamientos", "Explorar estrenos", "nuevos lanzamientos musica 2026", R.drawable.zk_crystal),
+                CoverCard("Top Global 50", "Explorar tendencias", "top 50 global musica", R.drawable.zk_wind),
+                CoverCard("Música para ti", "Explorar música", "lo ultimo en musica", R.drawable.zk_sakura)
             )
         )
 
@@ -128,7 +129,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
     private fun addCarouselSection(
         parent: LinearLayout,
         sectionTitle: String,
-        items: List<Triple<String, String, String>>
+        items: List<CoverCard>
     ) {
         val ctx = requireContext()
         parent.addView(
@@ -149,7 +150,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
         }
 
         val cardSize = dpToPx(ctx, 148f).toInt()
-        for ((title, subtitle, query) in items) {
+        for ((title, subtitle, query, artwork) in items) {
             val col = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -161,12 +162,12 @@ class ZkAppleMusicHomeFragment : Fragment() {
                 setOnClickListener { openQuery(query) }
             }
 
-            val artBox = TextView(ctx).apply {
-                text = "♫"
-                textSize = 36f
-                setTextColor(Color.parseColor("#FA243C"))
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.zk_glass_card_bg)
+            val artBox = ImageView(ctx).apply {
+                setImageResource(artwork)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                clipToOutline = true
+                background = ZkGlassDrawable.createGlassSurface(ctx, ZkThemeEngine.getCurrentTheme(ctx))
+                contentDescription = "Ilustración para $title"
                 layoutParams = LinearLayout.LayoutParams(cardSize, cardSize).apply {
                     bottomMargin = dpToPx(ctx, 8f).toInt()
                 }
@@ -198,6 +199,13 @@ class ZkAppleMusicHomeFragment : Fragment() {
         hScroll.addView(row)
         parent.addView(hScroll)
     }
+
+    private data class CoverCard(
+        val title: String,
+        val subtitle: String,
+        val query: String,
+        val artwork: Int
+    )
 
     private fun openQuery(query: String) {
         NavigationHelper.openSearchFragment(
