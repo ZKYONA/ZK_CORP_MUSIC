@@ -13,16 +13,23 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.R
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
+import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.util.ServiceHelper
+import org.schabi.newpipe.util.image.CoilHelper
 
 /**
  * Pure Apple Music / Spotify style Home screen with 2x2 quick-access grid
  * and horizontal album-style carousels.
  */
 class ZkAppleMusicHomeFragment : Fragment() {
+    private val requests = CompositeDisposable()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -98,38 +105,17 @@ class ZkAppleMusicHomeFragment : Fragment() {
             root.addView(row)
         }
 
-        // 3. Horizontal Carousel: Lo más escuchado en Chile
-        addCarouselSection(
-            root,
-            "Lo más escuchado en Chile 🇨🇱",
-            listOf(
-                CoverCard("Top 50 Chile", "Explorar música chilena", "top 50 chile musica", R.drawable.zk_sakura),
-                CoverCard("Urbano Chileno", "Explorar urbano", "musica urbana chile 2026", R.drawable.zk_antimagic),
-                CoverCard("Cumbia & Fiesta", "Explorar cumbia", "cumbia chilena mix", R.drawable.zk_water),
-                CoverCard("Rock Latino", "Explorar rock", "rock latino exitos", R.drawable.zk_wind)
-            )
-        )
-
-        // 4. Horizontal Carousel: Billboard & Últimos Lanzamientos
-        addCarouselSection(
-            root,
-            "Billboard & Últimos Lanzamientos ✨",
-            listOf(
-                CoverCard("Billboard Hot 100", "Explorar éxitos", "Billboard Hot 100", R.drawable.zk_stellar),
-                CoverCard("Nuevos Lanzamientos", "Explorar estrenos", "nuevos lanzamientos musica 2026", R.drawable.zk_crystal),
-                CoverCard("Top Global 50", "Explorar tendencias", "top 50 global musica", R.drawable.zk_wind),
-                CoverCard("Música para ti", "Explorar música", "lo ultimo en musica", R.drawable.zk_sakura)
-            )
-        )
+        addLiveSection(root, "Música popular en Chile 🇨🇱", "musica popular chile")
+        addLiveSection(root, "Éxitos globales ✨", "global music hits")
 
         scroll.addView(root)
         return scroll
     }
 
-    private fun addCarouselSection(
+    private fun addLiveSection(
         parent: LinearLayout,
         sectionTitle: String,
-        items: List<CoverCard>
+        query: String
     ) {
         val ctx = requireContext()
         parent.addView(
@@ -149,63 +135,103 @@ class ZkAppleMusicHomeFragment : Fragment() {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        val cardSize = dpToPx(ctx, 148f).toInt()
-        for ((title, subtitle, query, artwork) in items) {
-            val col = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(
-                    cardSize,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    marginEnd = dpToPx(ctx, 12f).toInt()
-                }
-                setOnClickListener { openQuery(query) }
-            }
-
-            val artBox = ImageView(ctx).apply {
-                setImageResource(artwork)
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                clipToOutline = true
-                background = ZkGlassDrawable.createGlassSurface(ctx, ZkThemeEngine.getCurrentTheme(ctx))
-                contentDescription = "Ilustración para $title"
-                layoutParams = LinearLayout.LayoutParams(cardSize, cardSize).apply {
-                    bottomMargin = dpToPx(ctx, 8f).toInt()
-                }
-            }
-            col.addView(artBox)
-
-            col.addView(
-                TextView(ctx).apply {
-                    text = title
-                    textSize = 14f
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.WHITE)
-                    maxLines = 1
-                }
-            )
-
-            col.addView(
-                TextView(ctx).apply {
-                    text = subtitle
-                    textSize = 12f
-                    setTextColor(Color.argb(180, 210, 210, 225))
-                    maxLines = 1
-                }
-            )
-
-            row.addView(col)
-        }
-
         hScroll.addView(row)
         parent.addView(hScroll)
+        val loading = TextView(ctx).apply {
+            text = "Cargando canciones…"
+            setTextColor(Color.LTGRAY)
+        }
+        row.addView(loading)
+        val serviceId = ServiceHelper.getSelectedServiceId(ctx)
+        requests.add(
+            ExtractorHelper.searchFor(serviceId, query, emptyList(), "")
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe({ result ->
+                    if (!isAdded) return@subscribe
+                    row.removeAllViews()
+                    result.relatedItems.filterIsInstance<StreamInfoItem>().take(8).forEach { item ->
+                        addStreamCard(row, item)
+                    }
+                    if (row.childCount == 0) {
+                        loading.apply {
+                            text = "Sin resultados. Toca para buscar."
+                            setOnClickListener { openQuery(query) }
+                            row.addView(this)
+                        }
+                    }
+                }, {
+                    if (isAdded) {
+                        loading.apply {
+                            text = "No se pudo cargar. Toca para buscar."
+                            setOnClickListener { openQuery(query) }
+                        }
+                    }
+                })
+        )
     }
 
-    private data class CoverCard(
-        val title: String,
-        val subtitle: String,
-        val query: String,
-        val artwork: Int
-    )
+    private fun addStreamCard(row: LinearLayout, item: StreamInfoItem) {
+        val ctx = requireContext()
+        val cardSize = dpToPx(ctx, 148f).toInt()
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                cardSize,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginEnd = dpToPx(ctx, 12f).toInt()
+            }
+            setOnClickListener {
+                NavigationHelper.openVideoDetail(
+                    ctx,
+                    item.serviceId,
+                    item.url,
+                    item.name,
+                    null,
+                    false
+                )
+            }
+        }
+
+        val artBox = ImageView(ctx).apply {
+            CoilHelper.loadThumbnail(this, item.thumbnails)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            clipToOutline = true
+            background = ZkGlassDrawable.createGlassSurface(ctx, ZkThemeEngine.getCurrentTheme(ctx))
+            contentDescription = "Carátula de ${item.name}"
+            layoutParams = LinearLayout.LayoutParams(cardSize, cardSize).apply {
+                bottomMargin = dpToPx(ctx, 8f).toInt()
+            }
+        }
+        col.addView(artBox)
+
+        col.addView(
+            TextView(ctx).apply {
+                text = item.name
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                maxLines = 1
+            }
+        )
+
+        col.addView(
+            TextView(ctx).apply {
+                text = item.uploaderName
+                textSize = 12f
+                setTextColor(Color.argb(180, 210, 210, 225))
+                maxLines = 1
+            }
+        )
+
+        row.addView(col)
+    }
+
+    override fun onDestroyView() {
+        requests.clear()
+        super.onDestroyView()
+    }
 
     private fun openQuery(query: String) {
         NavigationHelper.openSearchFragment(
