@@ -815,7 +815,7 @@
     <string name="entry_deleted">Entrada suprimida</string>
     <string name="player_http_403">Error HTTP 403 recibido del servidor durante la reproducción, probablemente causado por la caducidad de la URL de transmisión o una prohibición por IP</string>
     <string name="player_http_invalid_status">Error HTTP %1$s del servidor en la reproducción</string>
-    <string name="youtube_player_http_403">Se ha recibido un error HTTP 403 del servidor durante la reproducción, probablemente causado por una prohibición de IP o problemas de desofuscación de la URL de transmisión</string>
+    <string name="youtube_player_http_403">YouTube rechazó el enlace de audio (HTTP 403). La app intentó recargar esta canción. Puede deberse a un enlace vencido o a una restricción de la conexión; este error por sí solo no confirma un bloqueo de IP. Prueba de nuevo y, si persiste, cambia entre Wi-Fi y datos móviles.</string>
     <string name="sign_in_confirm_not_bot_error">%1$s se ha negado a proporcionar datos y solicita un inicio de sesión para confirmar que el solicitante no es un bot.\n\nEs posible que %1$s haya bloqueado temporalmente tu IP. Puedes esperar un rato o cambiar a una IP diferente (por ejemplo, activando o desactivando una VPN, o cambiando de WiFi a datos móviles).</string>
     <string name="short_billion">%s bill.</string>
     <string name="unsupported_content_in_country">Este contenido no está disponible para el país actualmente seleccionado.\n\nPuedes cambiarlo en: «Configuración &gt; Contenido &gt; País predeterminado para el contenido».</string>

@@ -41,7 +41,7 @@
                         android:id="@+id/detail_thumbnail_image_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="?windowBackground"
+                        android:background="#211A2C"
                         android:contentDescription="@string/detail_thumbnail_view_description"
                         android:minHeight="200dp"
                         android:scaleType="fitCenter"
@@ -177,7 +177,9 @@
                         android:paddingTop="12dp"
                         android:paddingBottom="8dp"
                         android:textAppearance="?android:attr/textAppearanceLarge"
-                        android:textSize="@dimen/video_item_detail_title_text_size"
+                        android:textColor="@android:color/white"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
                         tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed a ultricies ex. Integer sit amet sodales risus. Duis non mi et urna pretium bibendum. Nunc eleifend est quis ipsum porttitor egestas. Sed facilisis, nisl quis eleifend pellentesque, orci metus egestas dolor, at accumsan eros metus quis libero." />
 
                     <ImageView
@@ -602,8 +604,7 @@
         android:id="@+id/overlay_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.9"
-        android:background="#B809090D">
+        android:background="@drawable/zk_now_playing_surface">
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"
@@ -612,9 +613,8 @@
             android:layout_alignParentStart="true"
             android:background="@color/transparent_background_color"
             android:gravity="center_vertical"
-            android:paddingLeft="@dimen/video_item_search_padding"
-            android:paddingRight="@dimen/video_item_search_padding"
-            android:scaleType="fitCenter"
+            android:padding="6dp"
+            android:scaleType="centerCrop"
             tools:ignore="ContentDescription" />
 
         <LinearLayout
@@ -639,7 +639,9 @@
                 android:marqueeRepeatLimit="marquee_forever"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
+                android:textColor="@android:color/white"
                 android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textStyle="bold"
                 android:textSize="@dimen/video_item_search_title_text_size"
                 tools:ignore="RtlHardcoded"
                 tools:text="The Video Title LONG very LONVideo Title LONG very LONG" />
@@ -653,6 +655,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
+                android:textColor="#D1C5D2"
                 android:textAppearance="?android:attr/textAppearanceSmall"
                 android:textSize="@dimen/video_item_search_uploader_text_size"
                 tools:text="The Video Artist  LONG very LONG very Long" />
