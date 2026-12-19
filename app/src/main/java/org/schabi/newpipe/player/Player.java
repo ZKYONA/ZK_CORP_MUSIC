@@ -1586,19 +1586,15 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_PARSING_MANIFEST_MALFORMED:
             case ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
             case ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED:
-                // Retry a stream that fails after it has started. Never skip to another
-                // song in the middle of playback without the listener choosing it.
+                // Retry this song once, including when its first request fails. Do not
+                // advance the queue on a source error without the listener choosing it.
                 if (!exoPlayerIsNull() && playQueue != null) {
-                    if (simpleExoPlayer.getCurrentPosition() > 0) {
-                        if (sourceErrorRetryItem != currentItem) {
-                            sourceErrorRetryItem = currentItem;
-                            setRecovery();
-                            reloadPlayQueueManager();
-                        } else {
-                            onPlaybackShutdown();
-                        }
+                    if (sourceErrorRetryItem != currentItem) {
+                        sourceErrorRetryItem = currentItem;
+                        setRecovery();
+                        reloadPlayQueueManager();
                     } else {
-                        playQueue.error();
+                        onPlaybackShutdown();
                     }
                 }
                 break;
