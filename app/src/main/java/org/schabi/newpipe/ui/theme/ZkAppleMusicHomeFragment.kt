@@ -2,7 +2,9 @@ package org.schabi.newpipe.ui.theme
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -16,7 +18,6 @@ import androidx.fragment.app.Fragment
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
 import org.schabi.newpipe.util.ExtractorHelper
@@ -41,6 +42,10 @@ class ZkAppleMusicHomeFragment : Fragment() {
 
         val scroll = ScrollView(ctx).apply {
             isVerticalScrollBarEnabled = false
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(29, 14, 27), Color.rgb(12, 12, 18), Color.BLACK)
+            )
         }
 
         val root = LinearLayout(ctx).apply {
@@ -48,23 +53,41 @@ class ZkAppleMusicHomeFragment : Fragment() {
             setPadding(pad, dpToPx(ctx, 12f).toInt(), pad, dpToPx(ctx, 90f).toInt())
         }
 
-        // 1. Large Apple Music Header
+        root.addView(
+            TextView(ctx).apply {
+                text = "ZK CORP  •  MUSIC"
+                textSize = 11f
+                letterSpacing = 0.18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.parseColor("#FF6B81"))
+                setPadding(0, 0, 0, dpToPx(ctx, 5f).toInt())
+            }
+        )
+
         root.addView(
             TextView(ctx).apply {
                 text = "Escuchar ahora"
-                textSize = 28f
+                textSize = 32f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                setPadding(0, 0, 0, dpToPx(ctx, 16f).toInt())
+                setPadding(0, 0, 0, dpToPx(ctx, 4f).toInt())
+            }
+        )
+        root.addView(
+            TextView(ctx).apply {
+                text = "Encuentra tu próxima canción"
+                textSize = 15f
+                setTextColor(Color.parseColor("#B9ADB8"))
+                setPadding(0, 0, 0, dpToPx(ctx, 22f).toInt())
             }
         )
 
         // 2. Spotify-style 2x2 Quick Access Grid
         val gridItems = listOf(
-            "🔥 Recomendado" to "musica recomendada 2026",
-            "🏆 Billboard" to "Billboard Hot 100",
-            "🇨🇱 Top Chile" to "top 50 chile musica",
-            "📱 Shorts" to "music shorts"
+            "Para ti" to "musica recomendada",
+            "Éxitos" to "Billboard Hot 100",
+            "Chile" to "top 50 chile musica",
+            "Novedades" to "nuevos lanzamientos musica"
         )
         for (rowIdx in 0..1) {
             val row = LinearLayout(ctx).apply {
@@ -80,7 +103,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
                 val (label, query) = gridItems[rowIdx * 2 + colIdx]
                 val card = TextView(ctx).apply {
                     text = label
-                    textSize = 14f
+                    textSize = 15f
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER_VERTICAL
@@ -90,7 +113,11 @@ class ZkAppleMusicHomeFragment : Fragment() {
                         dpToPx(ctx, 14f).toInt(),
                         dpToPx(ctx, 16f).toInt()
                     )
-                    setBackgroundResource(R.drawable.zk_glass_card_bg)
+                    background = GradientDrawable().apply {
+                        setColor(Color.parseColor("#34232F"))
+                        cornerRadius = dpToPx(ctx, 14f)
+                        setStroke(dpToPx(ctx, 1f).toInt(), Color.parseColor("#55404F"))
+                    }
                     layoutParams = LinearLayout.LayoutParams(
                         0,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -121,10 +148,10 @@ class ZkAppleMusicHomeFragment : Fragment() {
         parent.addView(
             TextView(ctx).apply {
                 text = sectionTitle
-                textSize = 20f
+                textSize = 22f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                setPadding(0, dpToPx(ctx, 18f).toInt(), 0, dpToPx(ctx, 12f).toInt())
+                setPadding(0, dpToPx(ctx, 22f).toInt(), 0, dpToPx(ctx, 14f).toInt())
             }
         )
 
@@ -140,6 +167,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
         val loading = TextView(ctx).apply {
             text = "Cargando canciones…"
             setTextColor(Color.LTGRAY)
+            setPadding(0, dpToPx(ctx, 24f).toInt(), 0, dpToPx(ctx, 24f).toInt())
         }
         row.addView(loading)
         val serviceId = ServiceHelper.getSelectedServiceId(ctx)
@@ -197,8 +225,11 @@ class ZkAppleMusicHomeFragment : Fragment() {
         val artBox = ImageView(ctx).apply {
             CoilHelper.loadThumbnail(this, item.thumbnails)
             scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#322932"))
+                cornerRadius = dpToPx(ctx, 14f)
+            }
             clipToOutline = true
-            background = ZkGlassDrawable.createGlassSurface(ctx, ZkThemeEngine.getCurrentTheme(ctx))
             contentDescription = "Carátula de ${item.name}"
             layoutParams = LinearLayout.LayoutParams(cardSize, cardSize).apply {
                 bottomMargin = dpToPx(ctx, 8f).toInt()
@@ -212,7 +243,8 @@ class ZkAppleMusicHomeFragment : Fragment() {
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                maxLines = 1
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
             }
         )
 
@@ -222,6 +254,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
                 textSize = 12f
                 setTextColor(Color.argb(180, 210, 210, 225))
                 maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
             }
         )
 
