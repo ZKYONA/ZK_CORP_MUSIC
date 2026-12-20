@@ -20,6 +20,7 @@ import org.schabi.newpipe.R
 import org.schabi.newpipe.player.Player
 import org.schabi.newpipe.player.ZkAudioBooster
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
+import org.schabi.newpipe.util.NavigationHelper
 
 /**
  * Full-screen Apple Music style Now Playing screen connected to Player & ZkAudioBooster.
@@ -241,6 +242,34 @@ class ZkAppleMusicPlayerDialog(
         controlsRow.addView(repeatBtn)
         root.addView(controlsRow)
 
+        root.addView(
+            TextView(context).apply {
+                text = "A continuación   ›"
+                textSize = 16f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(
+                    dpToPx(context, 16f).toInt(),
+                    dpToPx(context, 14f).toInt(),
+                    dpToPx(context, 16f).toInt(),
+                    dpToPx(context, 14f).toInt()
+                )
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#413240"))
+                    cornerRadius = dpToPx(context, 14f)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dpToPx(context, 22f).toInt() }
+                setOnClickListener {
+                    dismiss()
+                    NavigationHelper.openPlayQueue(context)
+                }
+            }
+        )
+
         // Volume Boost Slider (100% - 200%)
         val boostLabel = TextView(context).apply {
             text = "Volumen Boost: ${ZkAudioBooster.currentVolumePercent}%"
@@ -260,8 +289,10 @@ class ZkAppleMusicPlayerDialog(
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                     val pct = 100 + progress
                     boostLabel.text = "Volumen Boost: $pct%"
-                    val sessionId = getPlayer()?.exoPlayer?.audioSessionId ?: -1
-                    ZkAudioBooster.applyBoost(sessionId, pct)
+                    if (fromUser) {
+                        val sessionId = getPlayer()?.exoPlayer?.audioSessionId ?: -1
+                        ZkAudioBooster.applyBoost(sessionId, pct)
+                    }
                 }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}

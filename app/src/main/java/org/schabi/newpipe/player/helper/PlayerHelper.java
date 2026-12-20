@@ -51,7 +51,6 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -204,21 +203,23 @@ public final class PlayerHelper {
             return null;
         }
 
-        if (relatedItems.get(0) instanceof StreamInfoItem
-                && !urls.contains(relatedItems.get(0).getUrl())) {
-            return getAutoQueuedSinglePlayQueue((StreamInfoItem) relatedItems.get(0));
-        }
-
         final List<StreamInfoItem> autoQueueItems = new ArrayList<>();
         for (final InfoItem item : relatedItems) {
             if (item instanceof StreamInfoItem && !urls.contains(item.getUrl())) {
                 autoQueueItems.add((StreamInfoItem) item);
             }
         }
-
-        Collections.shuffle(autoQueueItems);
-        return autoQueueItems.isEmpty()
-                ? null : getAutoQueuedSinglePlayQueue(autoQueueItems.get(0));
+        if (autoQueueItems.isEmpty()) {
+            return null;
+        }
+        // Related items can include hour-long compilations. Prefer an individual song
+        // while keeping the service's relevance order; fall back when only mixes exist.
+        for (final StreamInfoItem item : autoQueueItems) {
+            if (item.getDuration() >= 30 && item.getDuration() <= 900) {
+                return getAutoQueuedSinglePlayQueue(item);
+            }
+        }
+        return getAutoQueuedSinglePlayQueue(autoQueueItems.get(0));
     }
 
     // endregion
