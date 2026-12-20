@@ -272,7 +272,8 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     }
 
     private void updateTitleForTab(final int tabPosition) {
-        setTitle(tabsList.get(tabPosition).getTabName(requireContext()));
+        setTitle(tabPosition == 0 ? "ZK MUSIC"
+                : tabsList.get(tabPosition).getTabName(requireContext()));
     }
 
     public void commitPlaylistTabs() {

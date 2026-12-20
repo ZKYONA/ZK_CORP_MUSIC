@@ -301,8 +301,12 @@ public class MainActivity extends AppCompatActivity {
         final int[] surfaces = {0xff30203d, 0xff350e1b, 0xff10352d, 0xff122d49, 0xff39270e, 0xff29174b};
         final int accent = accents[selected];
         final int surface = surfaces[selected];
-        toolbarLayoutBinding.toolbar.setBackgroundColor(0xCC09070B);
+        toolbarLayoutBinding.toolbar.setBackgroundColor(0xFF100D16);
         getWindow().setStatusBarColor(0xFF09070B);
+        final View cinematicBackdrop = findViewById(R.id.zk_cinematic_backdrop);
+        if (cinematicBackdrop != null) {
+            cinematicBackdrop.setVisibility(selected == 1 ? View.GONE : View.VISIBLE);
+        }
         final com.google.android.material.tabs.TabLayout tabs =
                 findViewById(R.id.main_tab_layout);
         if (tabs != null) {

@@ -200,7 +200,9 @@ class ZkAppleMusicHomeFragment : Fragment() {
                     row.removeAllViews()
                     val reduceMotion = PreferenceManager.getDefaultSharedPreferences(ctx)
                         .getBoolean("zk_reduce_effects", false)
-                    result.relatedItems.filterIsInstance<StreamInfoItem>().take(8)
+                    result.relatedItems.filterIsInstance<StreamInfoItem>()
+                        .filter { it.duration in 30L..900L }
+                        .take(8)
                         .forEachIndexed { index, item ->
                             addStreamCard(row, item)
                             if (!reduceMotion) {
