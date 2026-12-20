@@ -521,8 +521,14 @@ public final class VideoDetailFragment
                     VideoDetailPlayerCrasher.onCrashThePlayer(requireContext(), player));
         }
 
-        final View.OnClickListener overlayListener = v -> bottomSheetBehavior
-                .setState(BottomSheetBehavior.STATE_EXPANDED);
+        final View.OnClickListener overlayListener = v -> {
+            if (playerIsNotStopped() && player.isAudioOnly()) {
+                new org.schabi.newpipe.ui.theme.ZkAppleMusicPlayerDialog(
+                        requireContext(), player).show();
+            } else {
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            }
+        };
         binding.overlayThumbnail.setOnClickListener(overlayListener);
         binding.overlayMetadataLayout.setOnClickListener(overlayListener);
         binding.overlayButtonsLayout.setOnClickListener(overlayListener);

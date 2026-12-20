@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -12,8 +13,10 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import org.schabi.newpipe.R
 import org.schabi.newpipe.player.Player
 import org.schabi.newpipe.player.ZkAudioBooster
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
@@ -30,10 +33,11 @@ class ZkAppleMusicPlayerDialog(
     private var titleView: TextView? = null
     private var artistView: TextView? = null
     private var artView: ImageView? = null
-    private var playPauseBtn: TextView? = null
+    private var playPauseBtn: ImageView? = null
     private var progressBar: SeekBar? = null
     private var timeCurrentView: TextView? = null
     private var timeTotalView: TextView? = null
+    private var seeking = false
 
     private val updateRunnable = object : Runnable {
         override fun run() {
@@ -47,11 +51,18 @@ class ZkAppleMusicPlayerDialog(
         requestWindowFeature(Window.FEATURE_NO_TITLE)
 
         val pad = dpToPx(context, 24f).toInt()
+        val scroll = ScrollView(context).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = false
+        }
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(pad, dpToPx(context, 36f).toInt(), pad, pad)
-            setBackgroundColor(Color.argb(235, 10, 10, 14))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(61, 30, 51), Color.rgb(23, 18, 29), Color.BLACK)
+            )
         }
 
         // Top dismiss pill
@@ -66,7 +77,10 @@ class ZkAppleMusicPlayerDialog(
         root.addView(dismissBtn)
 
         // Large centered rounded artwork (Apple Music style)
-        val artSize = dpToPx(context, 280f).toInt()
+        val artSize = minOf(
+            dpToPx(context, 280f).toInt(),
+            context.resources.displayMetrics.widthPixels - 2 * pad
+        )
         artView = ImageView(context).apply {
             layoutParams = LinearLayout.LayoutParams(artSize, artSize).apply {
                 bottomMargin = dpToPx(context, 28f).toInt()
@@ -115,11 +129,16 @@ class ZkAppleMusicPlayerDialog(
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
-                        getPlayer()?.seekTo(progress.toLong())
+                        timeCurrentView?.text = formatTime(progress.toLong())
                     }
                 }
-                override fun onStartTrackingTouch(sb: SeekBar?) {}
-                override fun onStopTrackingTouch(sb: SeekBar?) {}
+                override fun onStartTrackingTouch(sb: SeekBar?) {
+                    seeking = true
+                }
+                override fun onStopTrackingTouch(sb: SeekBar?) {
+                    sb?.let { getPlayer()?.seekTo(it.progress.toLong()) }
+                    seeking = false
+                }
             })
         }
         root.addView(progressBar)
@@ -162,55 +181,64 @@ class ZkAppleMusicPlayerDialog(
                 bottomMargin = dpToPx(context, 28f).toInt()
             }
         }
-        val prevBtn = TextView(context).apply {
-            text = "⏮"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            setPadding(40, 20, 40, 20)
+        fun control(resId: Int, description: String, size: Float): ImageView = ImageView(context).apply {
+            setImageResource(resId)
+            setColorFilter(Color.WHITE)
+            contentDescription = description
+            val pixels = dpToPx(context, size).toInt()
+            layoutParams = LinearLayout.LayoutParams(pixels, pixels)
+            setPadding(8, 8, 8, 8)
+            isClickable = true
+            isFocusable = true
+        }
+        val shuffleBtn = control(R.drawable.ic_shuffle, "Activar reproducción aleatoria", 46f)
+        fun refreshShuffle() {
+            val enabled = getPlayer()?.exoPlayer?.shuffleModeEnabled == true
+            shuffleBtn.setColorFilter(if (enabled) Color.parseColor("#FA243C") else Color.WHITE)
+            shuffleBtn.contentDescription = if (enabled) {
+                "Desactivar reproducción aleatoria"
+            } else {
+                "Activar reproducción aleatoria"
+            }
+        }
+        shuffleBtn.setOnClickListener {
+            getPlayer()?.toggleShuffleModeEnabled()
+            refreshShuffle()
+        }
+        refreshShuffle()
+        val prevBtn = control(R.drawable.ic_previous, "Canción anterior", 50f).apply {
             setOnClickListener { getPlayer()?.playPrevious() }
         }
-        playPauseBtn = TextView(context).apply {
-            text = "▶"
-            textSize = 42f
-            setTextColor(Color.WHITE)
-            setPadding(56, 20, 56, 20)
+        playPauseBtn = control(R.drawable.ic_play_arrow, "Reproducir", 64f).apply {
             setOnClickListener {
                 val p = getPlayer() ?: return@setOnClickListener
                 if (p.isPlaying) p.pause() else p.play()
                 syncWithPlayer()
             }
         }
-        val nextBtn = TextView(context).apply {
-            text = "⏭"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            setPadding(40, 20, 40, 20)
+        val nextBtn = control(R.drawable.ic_next, "Canción siguiente", 50f).apply {
             setOnClickListener { getPlayer()?.playNext() }
         }
-        val shuffleBtn = TextView(context).apply {
-            text = "🔀"
-            textSize = 25f
-            setPadding(24, 20, 24, 20)
-            contentDescription = "Activar reproducción aleatoria"
-            fun refresh() {
-                val enabled = getPlayer()?.exoPlayer?.shuffleModeEnabled == true
-                setTextColor(if (enabled) Color.parseColor("#FA243C") else Color.WHITE)
-                contentDescription = if (enabled) {
-                    "Desactivar reproducción aleatoria"
-                } else {
-                    "Activar reproducción aleatoria"
-                }
+        val repeatBtn = control(R.drawable.ic_repeat, "Cambiar repetición", 46f)
+        fun refreshRepeat() {
+            val mode = getPlayer()?.repeatMode ?: 0
+            repeatBtn.setColorFilter(if (mode != 0) Color.parseColor("#FA243C") else Color.WHITE)
+            repeatBtn.contentDescription = when (mode) {
+                1 -> "Repetir una canción"
+                2 -> "Repetir toda la cola"
+                else -> "Repetición desactivada"
             }
-            setOnClickListener {
-                getPlayer()?.toggleShuffleModeEnabled()
-                refresh()
-            }
-            refresh()
         }
+        repeatBtn.setOnClickListener {
+            getPlayer()?.cycleNextRepeatMode()
+            refreshRepeat()
+        }
+        refreshRepeat()
+        controlsRow.addView(shuffleBtn)
         controlsRow.addView(prevBtn)
         controlsRow.addView(playPauseBtn)
         controlsRow.addView(nextBtn)
-        controlsRow.addView(shuffleBtn)
+        controlsRow.addView(repeatBtn)
         root.addView(controlsRow)
 
         // Volume Boost Slider (100% - 200%)
@@ -241,7 +269,8 @@ class ZkAppleMusicPlayerDialog(
         }
         root.addView(boostBar)
 
-        setContentView(root)
+        scroll.addView(root)
+        setContentView(scroll)
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
@@ -260,22 +289,27 @@ class ZkAppleMusicPlayerDialog(
 
     private fun syncWithPlayer() {
         val p = getPlayer() ?: return
-        titleView?.text = p.videoTitle ?: "ZK_CORP MUSIC"
-        artistView?.text = p.uploaderName ?: ""
-        playPauseBtn?.text = if (p.isPlaying) "⏸" else "▶"
+        titleView?.text = p.videoTitle
+        artistView?.text = p.uploaderName
+        playPauseBtn?.setImageResource(if (p.isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow)
+        playPauseBtn?.contentDescription = if (p.isPlaying) "Pausar" else "Reproducir"
 
         val exo = p.exoPlayer
         if (exo != null) {
             val dur = exo.duration.coerceAtLeast(0L).toInt()
             val pos = exo.currentPosition.coerceAtLeast(0L).toInt()
             progressBar?.max = dur
-            progressBar?.progress = pos
-            timeCurrentView?.text = formatTime(pos.toLong())
+            if (!seeking) {
+                progressBar?.progress = pos
+                timeCurrentView?.text = formatTime(pos.toLong())
+            }
             timeTotalView?.text = formatTime(dur.toLong())
         }
         val thumb = p.thumbnail
         if (thumb != null) {
             artView?.setImageBitmap(thumb)
+        } else {
+            artView?.setImageDrawable(null)
         }
     }
 
