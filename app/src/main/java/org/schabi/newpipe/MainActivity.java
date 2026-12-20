@@ -166,6 +166,15 @@ public class MainActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        if (!sharedPreferences.getBoolean("zk_music_interface_v2", false)) {
+            sharedPreferences.edit()
+                    .putInt("zk_visual_theme", 1)
+                    .putBoolean("zk_auto_theme", false)
+                    .putBoolean("zk_disable_intro", true)
+                    .putBoolean(getString(R.string.auto_queue_key), true)
+                    .putBoolean("zk_music_interface_v2", true)
+                    .apply();
+        }
         sharedPrefEditor = sharedPreferences.edit();
 
         mainBinding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -182,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar(toolbarLayoutBinding.toolbar);
         if (savedInstanceState == null && sharedPreferences.getBoolean("zk_auto_theme", false)) {
             sharedPreferences.edit().putInt("zk_visual_theme",
-                    (Math.max(0, Math.min(5, sharedPreferences.getInt("zk_visual_theme", 0))) + 1) % 6)
+                    (Math.max(0, Math.min(5, sharedPreferences.getInt("zk_visual_theme", 1))) + 1) % 6)
                     .apply();
         }
         mainBinding.getRoot().post(this::applyZkTheme);

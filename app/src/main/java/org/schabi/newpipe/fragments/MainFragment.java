@@ -111,6 +111,17 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
         binding.mainTabLayout.setupWithViewPager(binding.pager);
         binding.mainTabLayout.addOnTabSelectedListener(this);
+        binding.pager.setPageTransformer(false, (page, position) -> {
+            if (androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    .getBoolean("zk_reduce_effects", false)) {
+                page.setAlpha(1f);
+                page.setScaleY(1f);
+                return;
+            }
+            final float distance = Math.min(1f, Math.abs(position));
+            page.setAlpha(1f - distance * 0.18f);
+            page.setScaleY(1f - distance * 0.03f);
+        });
 
         setupTabs();
         updateTabLayoutPosition();
@@ -252,8 +263,10 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             final TabLayout.Tab tabToSet = binding.mainTabLayout.getTabAt(i);
             if (tabToSet != null) {
                 final Tab tab = tabsList.get(i);
-                tabToSet.setIcon(tab.getTabIconRes(requireContext()));
-                tabToSet.setContentDescription(tab.getTabName(requireContext()));
+                tabToSet.setIcon(i == 0 ? R.drawable.ic_music_note
+                        : tab.getTabIconRes(requireContext()));
+                tabToSet.setContentDescription(i == 0 ? "Escuchar ahora"
+                        : tab.getTabName(requireContext()));
             }
         }
     }

@@ -15,9 +15,11 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
+import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
 import org.schabi.newpipe.util.ExtractorHelper
@@ -82,12 +84,12 @@ class ZkAppleMusicHomeFragment : Fragment() {
             }
         )
 
-        // 2. Spotify-style 2x2 Quick Access Grid
+        // Quick access uses the same vector language as the native player controls.
         val gridItems = listOf(
-            "Para ti" to "musica recomendada",
-            "Éxitos" to "Billboard Hot 100",
-            "Chile" to "top 50 chile musica",
-            "Novedades" to "nuevos lanzamientos musica"
+            Triple("Para ti", "musica recomendada", R.drawable.ic_stars),
+            Triple("Éxitos", "Billboard Hot 100", R.drawable.ic_trending_up),
+            Triple("Chile", "top 50 chile musica", R.drawable.ic_music_note),
+            Triple("Novedades", "nuevos lanzamientos musica", R.drawable.ic_radio)
         )
         for (rowIdx in 0..1) {
             val row = LinearLayout(ctx).apply {
@@ -100,17 +102,14 @@ class ZkAppleMusicHomeFragment : Fragment() {
                 }
             }
             for (colIdx in 0..1) {
-                val (label, query) = gridItems[rowIdx * 2 + colIdx]
-                val card = TextView(ctx).apply {
-                    text = label
-                    textSize = 15f
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.WHITE)
+                val (label, query, iconRes) = gridItems[rowIdx * 2 + colIdx]
+                val card = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(
-                        dpToPx(ctx, 14f).toInt(),
+                        dpToPx(ctx, 12f).toInt(),
                         dpToPx(ctx, 16f).toInt(),
-                        dpToPx(ctx, 14f).toInt(),
+                        dpToPx(ctx, 12f).toInt(),
                         dpToPx(ctx, 16f).toInt()
                     )
                     background = GradientDrawable().apply {
@@ -127,13 +126,34 @@ class ZkAppleMusicHomeFragment : Fragment() {
                     }
                     setOnClickListener { openQuery(query) }
                 }
+                card.addView(
+                    ImageView(ctx).apply {
+                        setImageResource(iconRes)
+                        setColorFilter(Color.parseColor("#FF6B81"))
+                        contentDescription = null
+                        layoutParams = LinearLayout.LayoutParams(
+                            dpToPx(ctx, 22f).toInt(),
+                            dpToPx(ctx, 22f).toInt()
+                        ).apply { marginEnd = dpToPx(ctx, 10f).toInt() }
+                    }
+                )
+                card.addView(
+                    TextView(ctx).apply {
+                        text = label
+                        textSize = 15f
+                        typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(Color.WHITE)
+                        maxLines = 1
+                    }
+                )
+                card.contentDescription = "Buscar $label"
                 row.addView(card)
             }
             root.addView(row)
         }
 
-        addLiveSection(root, "Música popular en Chile 🇨🇱", "musica popular chile")
-        addLiveSection(root, "Éxitos globales ✨", "global music hits")
+        addLiveSection(root, "Música popular en Chile", "canciones populares chile official audio")
+        addLiveSection(root, "Éxitos globales", "global music hits official audio")
 
         scroll.addView(root)
         return scroll
@@ -178,9 +198,21 @@ class ZkAppleMusicHomeFragment : Fragment() {
                 .subscribe({ result ->
                     if (!isAdded) return@subscribe
                     row.removeAllViews()
-                    result.relatedItems.filterIsInstance<StreamInfoItem>().take(8).forEach { item ->
-                        addStreamCard(row, item)
-                    }
+                    val reduceMotion = PreferenceManager.getDefaultSharedPreferences(ctx)
+                        .getBoolean("zk_reduce_effects", false)
+                    result.relatedItems.filterIsInstance<StreamInfoItem>().take(8)
+                        .forEachIndexed { index, item ->
+                            addStreamCard(row, item)
+                            if (!reduceMotion) {
+                                row.getChildAt(index).apply {
+                                    alpha = 0f
+                                    translationY = dpToPx(ctx, 12f)
+                                    animate().alpha(1f).translationY(0f)
+                                        .setStartDelay(index * 45L)
+                                        .setDuration(220L).start()
+                                }
+                            }
+                        }
                     if (row.childCount == 0) {
                         loading.apply {
                             text = "Sin resultados. Toca para buscar."

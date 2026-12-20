@@ -246,8 +246,8 @@
     <string name="enable_disposed_exceptions_summary">Forzar informe de excepciones no entregables de Rx fuera del fragmento o del ciclo de actividad después del descarte</string>
     <string name="use_inexact_seek_title">Usar búsqueda rápida e inexacta</string>
     <string name="use_inexact_seek_summary">La búsqueda inexacta permite al reproductor buscar posiciones más rápido con menor precisión. Buscar de a 5, 15 o 25 segundos no funciona</string>
-    <string name="auto_queue_title">Poner en cola automáticamente la siguiente transmisión</string>
-    <string name="auto_queue_summary">Continuar reproducción sin repetir al añadir de forma automática un vídeo relacionado con el último visto</string>
+    <string name="auto_queue_title">Continuar con música relacionada</string>
+    <string name="auto_queue_summary">Al terminar la cola, añadir automáticamente un tema relacionado. Puedes desactivarlo aquí.</string>
     <string name="file">Archivo</string>
     <string name="missing_file">Archivo movido o borrado</string>
     <string name="invalid_directory">La carpeta no existe</string>
@@ -384,7 +384,7 @@
     <string name="app_update_available_notification_title">¡Actualización de ZK_CORP MUSIC disponible!</string>
     <string name="show_comments_title">Mostrar comentarios</string>
     <string name="show_comments_summary">Deshabilitar para ocultar comentarios</string>
-    <string name="autoplay_title">Reproducción automática</string>
+    <string name="autoplay_title">Iniciar reproducción automáticamente</string>
     <string name="no_comments">Sin comentarios</string>
     <string name="error_unable_to_load_comments">No se pudieron cargar los comentarios</string>
     <string name="close">Cerrar</string>
