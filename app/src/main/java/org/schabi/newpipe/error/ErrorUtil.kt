@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.provider.Settings
 import android.view.View
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -146,6 +147,20 @@ class ErrorUtil {
                         context,
                         1,
                         browserIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT,
+                        false
+                    )
+                )
+            }
+
+            if (errorInfo.isIpVerificationRequired) {
+                notificationBuilder.addAction(
+                    R.drawable.ic_public,
+                    context.getString(R.string.configure_vpn),
+                    PendingIntentCompat.getActivity(
+                        context,
+                        2,
+                        Intent(Settings.ACTION_VPN_SETTINGS),
                         PendingIntent.FLAG_UPDATE_CURRENT,
                         false
                     )

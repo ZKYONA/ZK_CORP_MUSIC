@@ -1,7 +1,9 @@
 package org.schabi.newpipe.error
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -40,6 +42,8 @@ class ErrorPanelHelper(
         errorPanelRoot.findViewById(R.id.error_retry_button)
     private val errorOpenInBrowserButton: Button =
         errorPanelRoot.findViewById(R.id.error_open_in_browser)
+    private val errorVpnSettingsButton: Button =
+        errorPanelRoot.findViewById(R.id.error_vpn_settings)
 
     private var errorDisposable: Disposable? = null
     private var retryShouldBeShown: Boolean = (onRetry != null)
@@ -61,6 +65,7 @@ class ErrorPanelHelper(
         errorActionButton.isVisible = false
         errorRetryButton.isVisible = false
         errorOpenInBrowserButton.isVisible = false
+        errorVpnSettingsButton.isVisible = false
     }
 
     fun showError(errorInfo: ErrorInfo) {
@@ -89,6 +94,17 @@ class ErrorPanelHelper(
             errorOpenInBrowserButton.isVisible = true
             errorOpenInBrowserButton.setOnClickListener {
                 ShareUtils.openUrlInBrowser(context, errorInfo.openInBrowserUrl)
+            }
+        }
+
+        if (errorInfo.isIpVerificationRequired) {
+            errorVpnSettingsButton.isVisible = true
+            errorVpnSettingsButton.setOnClickListener {
+                try {
+                    context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+                } catch (_: ActivityNotFoundException) {
+                    context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                }
             }
         }
 
