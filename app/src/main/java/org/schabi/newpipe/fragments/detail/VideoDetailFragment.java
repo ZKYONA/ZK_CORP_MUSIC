@@ -61,6 +61,7 @@ import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 
 import org.schabi.newpipe.App;
@@ -1897,6 +1898,18 @@ public final class VideoDetailFragment
     @Override
     public void onPlayerError(final PlaybackException error, final boolean isCatchableException) {
         if (!isCatchableException) {
+            if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                    && currentInfo != null
+                    && currentInfo.getServiceId()
+                    == org.schabi.newpipe.extractor.ServiceList.YouTube.getServiceId()
+                    && binding != null) {
+                final String url = currentInfo.getUrl();
+                Snackbar.make(binding.getRoot(), R.string.youtube_browser_fallback,
+                                Snackbar.LENGTH_LONG)
+                        .setAction(R.string.open_in_browser,
+                                view -> ShareUtils.openUrlInBrowser(requireContext(), url))
+                        .show();
+            }
             // Properly exit from fullscreen
             toggleFullscreenIfInFullscreenMode();
             hideMainPlayerOnLoadingNewStream();

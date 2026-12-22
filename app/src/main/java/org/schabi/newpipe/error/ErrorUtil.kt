@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.view.View
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -133,6 +134,23 @@ class ErrorUtil {
                             false
                         )
                     )
+
+            errorInfo.openInBrowserUrl?.let { url ->
+                val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                    selector = Intent(Intent.ACTION_VIEW, Uri.parse("http://"))
+                }
+                notificationBuilder.addAction(
+                    R.drawable.ic_public,
+                    context.getString(R.string.open_in_browser),
+                    PendingIntentCompat.getActivity(
+                        context,
+                        1,
+                        browserIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT,
+                        false
+                    )
+                )
+            }
 
             val notificationManager = NotificationManagerCompat.from(context)
             if (notificationManager.areNotificationsEnabled()) {
