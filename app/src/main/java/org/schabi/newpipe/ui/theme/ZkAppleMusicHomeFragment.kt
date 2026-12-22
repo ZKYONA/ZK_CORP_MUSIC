@@ -20,11 +20,11 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.R
+import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
 import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.NavigationHelper
-import org.schabi.newpipe.util.ServiceHelper
 import org.schabi.newpipe.util.image.CoilHelper
 
 /**
@@ -166,12 +166,32 @@ class ZkAppleMusicHomeFragment : Fragment() {
     ) {
         val ctx = requireContext()
         parent.addView(
-            TextView(ctx).apply {
-                text = sectionTitle
-                textSize = 22f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.WHITE)
+            LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, dpToPx(ctx, 22f).toInt(), 0, dpToPx(ctx, 14f).toInt())
+                addView(
+                    TextView(ctx).apply {
+                        text = sectionTitle
+                        textSize = 22f
+                        typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(Color.WHITE)
+                        layoutParams = LinearLayout.LayoutParams(
+                            0,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            1f
+                        )
+                    }
+                )
+                addView(
+                    TextView(ctx).apply {
+                        text = "Ver todo"
+                        textSize = 13f
+                        setTextColor(Color.parseColor("#FF718B"))
+                        setOnClickListener { openQuery(query) }
+                        contentDescription = "Ver todo: $sectionTitle"
+                    }
+                )
             }
         )
 
@@ -190,7 +210,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
             setPadding(0, dpToPx(ctx, 24f).toInt(), 0, dpToPx(ctx, 24f).toInt())
         }
         row.addView(loading)
-        val serviceId = ServiceHelper.getSelectedServiceId(ctx)
+        val serviceId = ServiceList.YouTube.serviceId
         requests.add(
             ExtractorHelper.searchFor(serviceId, query, emptyList(), "")
                 .subscribeOn(Schedulers.io())
@@ -204,7 +224,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
                         .filter { it.duration in 30L..900L }
                         .take(8)
                         .forEachIndexed { index, item ->
-                            addStreamCard(row, item)
+                            addStreamCard(row, item, index == 0)
                             if (!reduceMotion) {
                                 row.getChildAt(index).apply {
                                     alpha = 0f
@@ -233,9 +253,9 @@ class ZkAppleMusicHomeFragment : Fragment() {
         )
     }
 
-    private fun addStreamCard(row: LinearLayout, item: StreamInfoItem) {
+    private fun addStreamCard(row: LinearLayout, item: StreamInfoItem, featured: Boolean) {
         val ctx = requireContext()
-        val cardSize = dpToPx(ctx, 148f).toInt()
+        val cardSize = dpToPx(ctx, if (featured) 188f else 148f).toInt()
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
@@ -271,10 +291,23 @@ class ZkAppleMusicHomeFragment : Fragment() {
         }
         col.addView(artBox)
 
+        if (featured) {
+            col.addView(
+                TextView(ctx).apply {
+                    text = "DESTACADO"
+                    textSize = 10f
+                    letterSpacing = 0.1f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.parseColor("#FF718B"))
+                    setPadding(0, 0, 0, dpToPx(ctx, 3f).toInt())
+                }
+            )
+        }
+
         col.addView(
             TextView(ctx).apply {
                 text = item.name
-                textSize = 14f
+                textSize = if (featured) 16f else 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
                 maxLines = 2
@@ -303,7 +336,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
     private fun openQuery(query: String) {
         NavigationHelper.openSearchFragment(
             requireActivity().getSupportFragmentManager(),
-            ServiceHelper.getSelectedServiceId(requireContext()),
+            ServiceList.YouTube.serviceId,
             query
         )
     }

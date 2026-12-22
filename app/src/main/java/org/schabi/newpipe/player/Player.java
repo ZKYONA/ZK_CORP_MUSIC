@@ -1601,18 +1601,21 @@ public final class Player implements PlaybackListener, Listener {
                             error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS
                                     && currentItem.getServiceId() == YouTube.getServiceId()
                                     && isHttp403(error);
+                    final boolean hlsRetryFailed = currentItem.getServiceId()
+                            == YouTube.getServiceId()
+                            && audioResolver.isRetryingWithHlsStream(currentItem.getUrl());
                     final boolean hlsAvailable = currentMetadata != null
                             && currentMetadata.getMaybeStreamInfo()
                             .map(info -> !info.getHlsUrl().isEmpty()).orElse(false);
-                    final int maxRetries = youtubeHttpError ? (hlsAvailable ? 3 : 2) : 1;
+                    final int maxRetries = youtubeHttpError || hlsRetryFailed ? 2 : 1;
                     if (sourceErrorRetryCount < maxRetries) {
                         sourceErrorRetryCount++;
-                        if (youtubeHttpError) {
+                        if (youtubeHttpError || hlsRetryFailed) {
                             InfoCache.getInstance().removeInfo(currentItem.getServiceId(),
                                     currentItem.getUrl(), InfoCache.Type.STREAM);
-                            if (sourceErrorRetryCount == 2) {
+                            if (hlsRetryFailed || sourceErrorRetryCount == 2) {
                                 audioResolver.retryWithAlternateStream(currentItem.getUrl());
-                            } else if (sourceErrorRetryCount == 3) {
+                            } else if (hlsAvailable) {
                                 audioResolver.retryWithHlsStream(currentItem.getUrl());
                             }
                         }

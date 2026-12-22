@@ -150,10 +150,16 @@ public class AudioPlaybackResolver implements PlaybackResolver {
 
     public void retryWithAlternateStream(@NonNull final String streamUrl) {
         alternateForUrl = streamUrl;
+        hlsFallbackForUrl = null;
     }
 
     public void retryWithHlsStream(@NonNull final String streamUrl) {
         hlsFallbackForUrl = streamUrl;
+        alternateForUrl = null;
+    }
+
+    public boolean isRetryingWithHlsStream(@NonNull final String streamUrl) {
+        return streamUrl.equals(hlsFallbackForUrl);
     }
 
     public void clearAlternateStream() {
