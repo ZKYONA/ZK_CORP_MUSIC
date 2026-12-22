@@ -80,6 +80,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -124,6 +125,7 @@ import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
+import org.schabi.newpipe.util.potoken.PoTokenProviderImpl;
 import org.schabi.newpipe.util.SerializedCache;
 import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.image.CoilHelper;
@@ -1598,13 +1600,17 @@ public final class Player implements PlaybackListener, Listener {
                     }
                     final boolean youtubeHttpError =
                             error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS
-                                    && currentItem.getServiceId() == YouTube.getServiceId();
+                                    && currentItem.getServiceId() == YouTube.getServiceId()
+                                    && isHttp403(error);
                     final int maxRetries = youtubeHttpError ? 2 : 1;
                     if (sourceErrorRetryCount < maxRetries) {
                         sourceErrorRetryCount++;
                         if (youtubeHttpError) {
                             InfoCache.getInstance().removeInfo(currentItem.getServiceId(),
                                     currentItem.getUrl(), InfoCache.Type.STREAM);
+                            if (sourceErrorRetryCount == 1) {
+                                PoTokenProviderImpl.invalidate();
+                            }
                             if (sourceErrorRetryCount == 2) {
                                 audioResolver.retryWithAlternateStream(currentItem.getUrl());
                             }
@@ -1648,6 +1654,17 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    private boolean isHttp403(@NonNull final Throwable error) {
+        Throwable cause = error;
+        while (cause != null) {
+            if (cause instanceof HttpDataSource.InvalidResponseCodeException) {
+                return ((HttpDataSource.InvalidResponseCodeException) cause).responseCode == 403;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {
