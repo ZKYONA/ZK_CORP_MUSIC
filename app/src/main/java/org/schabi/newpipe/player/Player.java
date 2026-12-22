@@ -121,6 +121,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -1591,6 +1592,13 @@ public final class Player implements PlaybackListener, Listener {
                 if (!exoPlayerIsNull() && playQueue != null) {
                     if (sourceErrorRetryItem != currentItem) {
                         sourceErrorRetryItem = currentItem;
+                        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS
+                                && currentItem != null
+                                && currentItem.getServiceId() == YouTube.getServiceId()) {
+                            InfoCache.getInstance().removeInfo(currentItem.getServiceId(),
+                                    currentItem.getUrl(), InfoCache.Type.STREAM);
+                            audioResolver.retryWithAlternateStream(currentItem.getUrl());
+                        }
                         setRecovery();
                         reloadPlayQueueManager();
                     } else {

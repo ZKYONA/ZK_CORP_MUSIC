@@ -31,6 +31,8 @@ public class AudioPlaybackResolver implements PlaybackResolver {
     private final PlayerDataSource dataSource;
     @Nullable
     private String audioTrack;
+    @Nullable
+    private String alternateForUrl;
 
     public AudioPlaybackResolver(@NonNull final Context context,
                                  @NonNull final PlayerDataSource dataSource) {
@@ -59,8 +61,16 @@ public class AudioPlaybackResolver implements PlaybackResolver {
         final MediaItemTag tag;
 
         if (!audioStreams.isEmpty()) {
-            final int audioIndex =
+            int audioIndex =
                     ListHelper.getAudioFormatIndex(context, audioStreams, audioTrack);
+            if (info.getUrl().equals(alternateForUrl) && audioStreams.size() > 1) {
+                for (int i = 0; i < audioStreams.size(); i++) {
+                    if (i != audioIndex) {
+                        audioIndex = i;
+                        break;
+                    }
+                }
+            }
             stream = getStreamForIndex(audioIndex, audioStreams);
             tag = StreamInfoTag.of(info, audioStreams, audioIndex);
         } else {
@@ -99,5 +109,9 @@ public class AudioPlaybackResolver implements PlaybackResolver {
 
     public void setAudioTrack(@Nullable final String audioLanguage) {
         this.audioTrack = audioLanguage;
+    }
+
+    public void retryWithAlternateStream(@NonNull final String streamUrl) {
+        alternateForUrl = streamUrl;
     }
 }
