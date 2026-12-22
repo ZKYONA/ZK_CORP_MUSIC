@@ -136,4 +136,8 @@ public class AudioPlaybackResolver implements PlaybackResolver {
     public void retryWithAlternateStream(@NonNull final String streamUrl) {
         alternateForUrl = streamUrl;
     }
+
+    public void clearAlternateStream() {
+        alternateForUrl = null;
+    }
 }

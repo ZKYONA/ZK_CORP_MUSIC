@@ -200,6 +200,8 @@ public final class Player implements PlaybackListener, Listener {
     private PlayQueueItem currentItem;
     @Nullable
     private PlayQueueItem sourceErrorRetryItem;
+    private int sourceErrorRetryCount;
+    private int transientErrorRetryCount;
     @Nullable
     private MediaItemTag currentMetadata;
     @Nullable
@@ -1587,23 +1589,34 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_PARSING_MANIFEST_MALFORMED:
             case ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
             case ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED:
-                // Retry this song once, including when its first request fails. Do not
-                // advance the queue on a source error without the listener choosing it.
-                if (!exoPlayerIsNull() && playQueue != null) {
+                // Refresh a rejected YouTube URL first. If that fails, try another source
+                // for the same song. Never advance the queue because of a source error.
+                if (!exoPlayerIsNull() && playQueue != null && currentItem != null) {
                     if (sourceErrorRetryItem != currentItem) {
                         sourceErrorRetryItem = currentItem;
-                        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS
-                                && currentItem != null
-                                && currentItem.getServiceId() == YouTube.getServiceId()) {
+                        sourceErrorRetryCount = 0;
+                    }
+                    final boolean youtubeHttpError =
+                            error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS
+                                    && currentItem.getServiceId() == YouTube.getServiceId();
+                    final int maxRetries = youtubeHttpError ? 2 : 1;
+                    if (sourceErrorRetryCount < maxRetries) {
+                        sourceErrorRetryCount++;
+                        if (youtubeHttpError) {
                             InfoCache.getInstance().removeInfo(currentItem.getServiceId(),
                                     currentItem.getUrl(), InfoCache.Type.STREAM);
-                            audioResolver.retryWithAlternateStream(currentItem.getUrl());
+                            if (sourceErrorRetryCount == 2) {
+                                audioResolver.retryWithAlternateStream(currentItem.getUrl());
+                            }
                         }
+                        isCatchableException = true;
                         setRecovery();
                         reloadPlayQueueManager();
                     } else {
                         onPlaybackShutdown();
                     }
+                } else {
+                    onPlaybackShutdown();
                 }
                 break;
             case ERROR_CODE_TIMEOUT:
@@ -1611,9 +1624,16 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
             case ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
             case ERROR_CODE_UNSPECIFIED:
-                // Reload playback on unexpected errors:
-                setRecovery();
-                reloadPlayQueueManager();
+                // Avoid an endless reload loop while the connection is unavailable.
+                if (!exoPlayerIsNull() && playQueue != null && currentItem != null
+                        && transientErrorRetryCount < 2) {
+                    transientErrorRetryCount++;
+                    isCatchableException = true;
+                    setRecovery();
+                    reloadPlayQueueManager();
+                } else {
+                    onPlaybackShutdown();
+                }
                 break;
             default:
                 // API, remote and renderer errors belong here:
@@ -1698,6 +1718,11 @@ public final class Player implements PlaybackListener, Listener {
         if (exoPlayerIsNull() || playQueue == null || currentItem == item) {
             return; // nothing to synchronize
         }
+
+        sourceErrorRetryItem = null;
+        sourceErrorRetryCount = 0;
+        transientErrorRetryCount = 0;
+        audioResolver.clearAlternateStream();
 
         final int playQueueIndex = playQueue.indexOf(item);
         final int playlistIndex = simpleExoPlayer.getCurrentMediaItemIndex();
