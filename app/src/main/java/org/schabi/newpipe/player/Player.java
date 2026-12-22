@@ -55,6 +55,9 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -203,6 +206,8 @@ public final class Player implements PlaybackListener, Listener {
     private PlayQueueItem sourceErrorRetryItem;
     private int sourceErrorRetryCount;
     private int transientErrorRetryCount;
+    private long lastTransientErrorAt;
+    private final Handler retryHandler = new Handler(Looper.getMainLooper());
     @Nullable
     private MediaItemTag currentMetadata;
     @Nullable
@@ -682,6 +687,7 @@ public final class Player implements PlaybackListener, Listener {
             Log.d(TAG, "destroyPlayer() called");
         }
         UIs.call(PlayerUi::destroyPlayer);
+        retryHandler.removeCallbacksAndMessages(null);
 
         if (!exoPlayerIsNull()) {
             simpleExoPlayer.removeListener(this);
@@ -729,11 +735,12 @@ public final class Player implements PlaybackListener, Listener {
         }
 
         final int queuePos = playQueue.getIndex();
-        final long windowPos = simpleExoPlayer.getCurrentPosition();
+        final long windowPos = Math.max(0, simpleExoPlayer.getContentPosition());
         final long duration = simpleExoPlayer.getDuration();
 
         // No checks due to https://github.com/TeamNewPipe/NewPipe/pull/7195#issuecomment-962624380
-        setRecovery(queuePos, MathUtils.clamp(windowPos, 0, duration));
+        setRecovery(queuePos, duration > 0 && duration != C.TIME_UNSET
+                ? MathUtils.clamp(windowPos, 0, duration) : windowPos);
     }
 
     private void setRecovery(final int queuePos, final long windowPos) {
@@ -1634,13 +1641,26 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
             case ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
             case ERROR_CODE_UNSPECIFIED:
-                // Avoid an endless reload loop while the connection is unavailable.
+                // Give a brief network interruption time to recover without an endless loop.
+                final long errorTime = SystemClock.elapsedRealtime();
+                if (errorTime - lastTransientErrorAt > 60_000L) {
+                    transientErrorRetryCount = 0;
+                }
+                lastTransientErrorAt = errorTime;
                 if (!exoPlayerIsNull() && playQueue != null && currentItem != null
                         && transientErrorRetryCount < 2) {
                     transientErrorRetryCount++;
                     isCatchableException = true;
                     setRecovery();
-                    reloadPlayQueueManager();
+                    final PlayQueueItem retryItem = currentItem;
+                    final int retryNumber = transientErrorRetryCount;
+                    retryHandler.postDelayed(() -> {
+                        if (!exoPlayerIsNull() && playQueue != null
+                                && currentItem == retryItem
+                                && transientErrorRetryCount == retryNumber) {
+                            reloadPlayQueueManager();
+                        }
+                    }, retryNumber * 1500L);
                 } else {
                     onPlaybackShutdown();
                 }
