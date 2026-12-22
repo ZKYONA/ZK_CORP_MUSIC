@@ -21,6 +21,7 @@ import org.schabi.newpipe.player.mediaitem.StreamInfoTag;
 import org.schabi.newpipe.util.ListHelper;
 
 import java.util.List;
+import java.util.Objects;
 
 public class AudioPlaybackResolver implements PlaybackResolver {
     private static final String TAG = AudioPlaybackResolver.class.getSimpleName();
@@ -59,23 +60,38 @@ public class AudioPlaybackResolver implements PlaybackResolver {
                 getFilteredAudioStreams(context, info.getAudioStreams());
         final Stream stream;
         final MediaItemTag tag;
+        final boolean retryingWithAlternate = info.getUrl().equals(alternateForUrl);
+        int alternateAudioIndex = -1;
+        if (retryingWithAlternate && audioStreams.size() > 1) {
+            final int preferredIndex =
+                    ListHelper.getAudioFormatIndex(context, audioStreams, audioTrack);
+            final AudioStream preferredStream = getAudioStreamForIndex(preferredIndex,
+                    audioStreams);
+            for (int i = 0; i < audioStreams.size(); i++) {
+                if (i != preferredIndex && preferredStream != null
+                        && Objects.equals(audioStreams.get(i).getAudioTrackId(),
+                                preferredStream.getAudioTrackId())) {
+                    alternateAudioIndex = i;
+                    break;
+                }
+            }
+        }
 
-        if (!audioStreams.isEmpty()) {
+        final List<VideoStream> videoStreams =
+                getPlayableStreams(info.getVideoStreams(), info.getServiceId());
+        if (retryingWithAlternate && alternateAudioIndex < 0 && !videoStreams.isEmpty()) {
+            final int index = ListHelper.getDefaultResolutionIndex(context, videoStreams);
+            stream = getStreamForIndex(index, videoStreams);
+            tag = StreamInfoTag.of(info);
+        } else if (!audioStreams.isEmpty()) {
             int audioIndex =
                     ListHelper.getAudioFormatIndex(context, audioStreams, audioTrack);
-            if (info.getUrl().equals(alternateForUrl) && audioStreams.size() > 1) {
-                for (int i = 0; i < audioStreams.size(); i++) {
-                    if (i != audioIndex) {
-                        audioIndex = i;
-                        break;
-                    }
-                }
+            if (alternateAudioIndex >= 0) {
+                audioIndex = alternateAudioIndex;
             }
             stream = getStreamForIndex(audioIndex, audioStreams);
             tag = StreamInfoTag.of(info, audioStreams, audioIndex);
         } else {
-            final List<VideoStream> videoStreams =
-                    getPlayableStreams(info.getVideoStreams(), info.getServiceId());
             if (!videoStreams.isEmpty()) {
                 final int index = ListHelper.getDefaultResolutionIndex(context, videoStreams);
                 stream = getStreamForIndex(index, videoStreams);
@@ -100,6 +116,12 @@ public class AudioPlaybackResolver implements PlaybackResolver {
             return streams.get(index);
         }
         return null;
+    }
+
+    @Nullable
+    private AudioStream getAudioStreamForIndex(final int index,
+                                               @NonNull final List<AudioStream> streams) {
+        return index >= 0 && index < streams.size() ? streams.get(index) : null;
     }
 
     @Nullable
