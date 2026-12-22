@@ -20,6 +20,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.R
+import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.ui.theme.ZkGlassDrawable.dpToPx
 import org.schabi.newpipe.util.ExtractorHelper
@@ -152,8 +153,30 @@ class ZkAppleMusicHomeFragment : Fragment() {
             root.addView(row)
         }
 
-        addLiveSection(root, "Música popular en Chile", "canciones populares chile official audio")
-        addLiveSection(root, "Éxitos globales", "global music hits official audio")
+        addLiveSection(
+            root,
+            "Música popular en Chile · YouTube",
+            "canciones populares chile official audio",
+            ServiceList.YouTube.serviceId
+        )
+        addLiveSection(
+            root,
+            "Éxitos globales · YouTube",
+            "global music hits official audio",
+            ServiceList.YouTube.serviceId
+        )
+        addLiveSection(
+            root,
+            "Descubre artistas · SoundCloud",
+            "new music",
+            ServiceList.SoundCloud.serviceId
+        )
+        addLiveSection(
+            root,
+            "Música independiente · Bandcamp",
+            "electronic",
+            ServiceList.Bandcamp.serviceId
+        )
 
         scroll.addView(root)
         return scroll
@@ -162,7 +185,8 @@ class ZkAppleMusicHomeFragment : Fragment() {
     private fun addLiveSection(
         parent: LinearLayout,
         sectionTitle: String,
-        query: String
+        query: String,
+        serviceId: Int
     ) {
         val ctx = requireContext()
         parent.addView(
@@ -190,7 +214,6 @@ class ZkAppleMusicHomeFragment : Fragment() {
             setPadding(0, dpToPx(ctx, 24f).toInt(), 0, dpToPx(ctx, 24f).toInt())
         }
         row.addView(loading)
-        val serviceId = ServiceHelper.getSelectedServiceId(ctx)
         requests.add(
             ExtractorHelper.searchFor(serviceId, query, emptyList(), "")
                 .subscribeOn(Schedulers.io())
@@ -218,7 +241,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
                     if (row.childCount == 0) {
                         loading.apply {
                             text = "Sin resultados. Toca para buscar."
-                            setOnClickListener { openQuery(query) }
+                            setOnClickListener { openQuery(query, serviceId) }
                             row.addView(this)
                         }
                     }
@@ -226,7 +249,7 @@ class ZkAppleMusicHomeFragment : Fragment() {
                     if (isAdded) {
                         loading.apply {
                             text = "No se pudo cargar. Toca para buscar."
-                            setOnClickListener { openQuery(query) }
+                            setOnClickListener { openQuery(query, serviceId) }
                         }
                     }
                 })
@@ -300,10 +323,13 @@ class ZkAppleMusicHomeFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private fun openQuery(query: String) {
+    private fun openQuery(
+        query: String,
+        serviceId: Int = ServiceHelper.getSelectedServiceId(requireContext())
+    ) {
         NavigationHelper.openSearchFragment(
             requireActivity().getSupportFragmentManager(),
-            ServiceHelper.getSelectedServiceId(requireContext()),
+            serviceId,
             query
         )
     }
