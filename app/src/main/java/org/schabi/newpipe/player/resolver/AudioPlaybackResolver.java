@@ -4,13 +4,16 @@ import static org.schabi.newpipe.util.ListHelper.getFilteredAudioStreams;
 import static org.schabi.newpipe.util.ListHelper.getPlayableStreams;
 
 import android.content.Context;
+import android.net.Uri;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.source.MediaSource;
 
+import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.Stream;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
@@ -34,6 +37,8 @@ public class AudioPlaybackResolver implements PlaybackResolver {
     private String audioTrack;
     @Nullable
     private String alternateForUrl;
+    @Nullable
+    private String hlsFallbackForUrl;
 
     public AudioPlaybackResolver(@NonNull final Context context,
                                  @NonNull final PlayerDataSource dataSource) {
@@ -54,6 +59,16 @@ public class AudioPlaybackResolver implements PlaybackResolver {
         final MediaSource liveSource = PlaybackResolver.maybeBuildLiveMediaSource(dataSource, info);
         if (liveSource != null) {
             return liveSource;
+        }
+
+        if (info.getServiceId() == ServiceList.YouTube.getServiceId()
+                && info.getUrl().equals(hlsFallbackForUrl)
+                && !info.getHlsUrl().isEmpty()) {
+            return dataSource.getYoutubeHlsMediaSourceFactory().createMediaSource(
+                    new MediaItem.Builder()
+                            .setTag(StreamInfoTag.of(info))
+                            .setUri(Uri.parse(info.getHlsUrl()))
+                            .build());
         }
 
         final List<AudioStream> audioStreams =
@@ -137,7 +152,12 @@ public class AudioPlaybackResolver implements PlaybackResolver {
         alternateForUrl = streamUrl;
     }
 
+    public void retryWithHlsStream(@NonNull final String streamUrl) {
+        hlsFallbackForUrl = streamUrl;
+    }
+
     public void clearAlternateStream() {
         alternateForUrl = null;
+        hlsFallbackForUrl = null;
     }
 }

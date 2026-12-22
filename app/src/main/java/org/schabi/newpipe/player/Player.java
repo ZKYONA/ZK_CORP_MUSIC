@@ -125,7 +125,6 @@ import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
-import org.schabi.newpipe.util.potoken.PoTokenProviderImpl;
 import org.schabi.newpipe.util.SerializedCache;
 import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.image.CoilHelper;
@@ -1602,17 +1601,19 @@ public final class Player implements PlaybackListener, Listener {
                             error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS
                                     && currentItem.getServiceId() == YouTube.getServiceId()
                                     && isHttp403(error);
-                    final int maxRetries = youtubeHttpError ? 2 : 1;
+                    final boolean hlsAvailable = currentMetadata != null
+                            && currentMetadata.getMaybeStreamInfo()
+                            .map(info -> !info.getHlsUrl().isEmpty()).orElse(false);
+                    final int maxRetries = youtubeHttpError ? (hlsAvailable ? 3 : 2) : 1;
                     if (sourceErrorRetryCount < maxRetries) {
                         sourceErrorRetryCount++;
                         if (youtubeHttpError) {
                             InfoCache.getInstance().removeInfo(currentItem.getServiceId(),
                                     currentItem.getUrl(), InfoCache.Type.STREAM);
-                            if (sourceErrorRetryCount == 1) {
-                                PoTokenProviderImpl.invalidate();
-                            }
                             if (sourceErrorRetryCount == 2) {
                                 audioResolver.retryWithAlternateStream(currentItem.getUrl());
+                            } else if (sourceErrorRetryCount == 3) {
+                                audioResolver.retryWithHlsStream(currentItem.getUrl());
                             }
                         }
                         isCatchableException = true;

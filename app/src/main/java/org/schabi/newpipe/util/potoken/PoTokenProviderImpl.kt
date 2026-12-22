@@ -22,19 +22,6 @@ object PoTokenProviderImpl : PoTokenProvider {
     private var webPoTokenStreamingPot: String? = null
     private var webPoTokenGenerator: PoTokenGenerator? = null
 
-    /** Force the next extraction to obtain fresh YouTube visitor data and tokens. */
-    @JvmStatic
-    fun invalidate() {
-        synchronized(WebPoTokenGenLock) {
-            webPoTokenGenerator?.let { generator ->
-                Handler(Looper.getMainLooper()).post { generator.close() }
-            }
-            webPoTokenGenerator = null
-            webPoTokenVisitorData = null
-            webPoTokenStreamingPot = null
-        }
-    }
-
     override fun getWebClientPoToken(videoId: String): PoTokenResult? {
         if (!webViewSupported || webViewBadImpl) {
             return null
