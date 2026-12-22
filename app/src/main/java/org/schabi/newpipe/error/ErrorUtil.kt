@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
-import android.provider.Settings
 import android.view.View
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -154,13 +153,21 @@ class ErrorUtil {
             }
 
             if (errorInfo.isIpVerificationRequired) {
+                val vpnIntent = context.packageManager
+                    .getLaunchIntentForPackage("ch.protonvpn.android")
+                val vpnAction = vpnIntent ?: Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=ch.protonvpn.android")
+                )
                 notificationBuilder.addAction(
                     R.drawable.ic_public,
-                    context.getString(R.string.configure_vpn),
+                    context.getString(
+                        if (vpnIntent == null) R.string.install_proton_vpn else R.string.open_proton_vpn
+                    ),
                     PendingIntentCompat.getActivity(
                         context,
                         2,
-                        Intent(Settings.ACTION_VPN_SETTINGS),
+                        vpnAction,
                         PendingIntent.FLAG_UPDATE_CURRENT,
                         false
                     )

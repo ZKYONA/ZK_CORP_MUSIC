@@ -1,9 +1,7 @@
 package org.schabi.newpipe.error
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -99,11 +97,15 @@ class ErrorPanelHelper(
 
         if (errorInfo.isIpVerificationRequired) {
             errorVpnSettingsButton.isVisible = true
+            val vpnIntent = context.packageManager.getLaunchIntentForPackage(PROTON_VPN_PACKAGE)
+            errorVpnSettingsButton.setText(
+                if (vpnIntent == null) R.string.install_proton_vpn else R.string.open_proton_vpn
+            )
             errorVpnSettingsButton.setOnClickListener {
-                try {
-                    context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
-                } catch (_: ActivityNotFoundException) {
-                    context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                if (vpnIntent != null) {
+                    context.startActivity(vpnIntent)
+                } else {
+                    ShareUtils.openUrlInApp(context, PROTON_VPN_PLAY_STORE_URL)
                 }
             }
         }
@@ -153,5 +155,8 @@ class ErrorPanelHelper(
     companion object {
         val TAG: String = ErrorPanelHelper::class.simpleName!!
         val DEBUG: Boolean = MainActivity.DEBUG
+        private const val PROTON_VPN_PACKAGE = "ch.protonvpn.android"
+        private const val PROTON_VPN_PLAY_STORE_URL =
+            "https://play.google.com/store/apps/details?id=ch.protonvpn.android"
     }
 }

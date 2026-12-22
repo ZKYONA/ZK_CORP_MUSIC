@@ -899,6 +899,8 @@
     <string name="youtube_player_http_403">YouTube rejected this playback source (HTTP 403). The app tried a fresh URL and another source for the same song. This error alone does not confirm an IP block.</string>
     <string name="youtube_browser_fallback">YouTube stopped this song. Continue in your browser.</string>
     <string name="configure_vpn">Configure VPN</string>
+    <string name="install_proton_vpn">Install Proton VPN</string>
+    <string name="open_proton_vpn">Open Proton VPN</string>
     <string name="sign_in_confirm_not_bot_error">%1$s refused to provide data, asking for a login to confirm the requester is not a bot.\n\nYour IP might have been temporarily banned by %1$s, you can wait some time or switch to a different IP (for example by turning on/off a VPN, or by switching from WiFi to mobile data).\n\nPlease see <a href="%2$s">this FAQ entry</a> for more information.</string>
     <string name="unsupported_content_in_country">This content is not available for the currently selected content country.\n\nChange your selection from \"Settings > Content > Default content country\".</string>
     <string name="kao_dialog_warning">Google has started enforcing a new Android developer verification requirement that makes it harder to install ZK_CORP MUSIC in Brazil, Indonesia, Singapore, and Thailand, with a global rollout planned for 2027.\n\nUnless the requirements are changed, ZK_CORP MUSIC may become harder or impossible to install on certified Android devices in near future.</string>
